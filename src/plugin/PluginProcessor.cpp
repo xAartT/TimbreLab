@@ -1,4 +1,7 @@
 #include "PluginProcessor.h"
+#include "PluginEditor.h"
+
+#include <algorithm>
 
 #include "timbrelab/core/Graph.h"
 #include "timbrelab/core/Macros.h"
@@ -21,6 +24,7 @@ namespace timbrelab
           parameters (*this, nullptr, "TimbreLab", createParameterLayout()),
           state (core::initialState())
     {
+        engine.loadInstrument (playedGraph(), state.polyphony);
     }
 
     juce::AudioProcessorValueTreeState::ParameterLayout TimbreLabProcessor::createParameterLayout()
@@ -61,7 +65,13 @@ namespace timbrelab
         }
     }
 
-    void TimbreLabProcessor::prepareToPlay (double, int) {}
+    void TimbreLabProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+    {
+        engine.prepare (sampleRate, samplesPerBlock);
+        scratch.assign (static_cast<std::size_t> (juce::jmax (1, samplesPerBlock)), 0.0f);
+        keyboard.reset();
+    }
+
     void TimbreLabProcessor::releaseResources() {}
 
     bool TimbreLabProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -70,15 +80,59 @@ namespace timbrelab
         return out == juce::AudioChannelSet::stereo() || out == juce::AudioChannelSet::mono();
     }
 
-    void TimbreLabProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+    void TimbreLabProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
     {
         juce::ScopedNoDenormals noDenormals;
+        const int numSamples = buffer.getNumSamples();
+
+        // Teclado na tela entra no mesmo caminho do MIDI do host.
+        keyboard.processNextMidiBuffer (midi, 0, numSamples, true);
+
+        std::size_t count = 0;
+        for (const auto metadata : midi)
+        {
+            if (count == events.size())
+                break;
+            const auto message = metadata.getMessage();
+            if (message.isNoteOn())
+                events[count++] = { dsp::NoteEvent::Type::noteOn, metadata.samplePosition, message.getNoteNumber(), message.getVelocity() };
+            else if (message.isNoteOff())
+                events[count++] = { dsp::NoteEvent::Type::noteOff, metadata.samplePosition, message.getNoteNumber(), 0 };
+        }
+
+        engine.setMasterDb (parameters.getRawParameterValue ("master")->load());
+
         buffer.clear();
+        if (numSamples == 0 || buffer.getNumChannels() == 0)
+            return;
+
+        float* left = buffer.getWritePointer (0);
+
+        if (buffer.getNumChannels() > 1)
+        {
+            engine.process (left, buffer.getWritePointer (1), numSamples, std::span (events.data(), count));
+            return;
+        }
+
+        // Saída mono: o canal direito vai para o buffer de rascunho, em pedaços do tamanho preparado.
+        if (scratch.empty())
+            return;
+        const int chunk = static_cast<int> (scratch.size());
+        std::size_t first = 0;
+        for (int start = 0; start < numSamples; start += chunk)
+        {
+            const int length = std::min (chunk, numSamples - start);
+            std::size_t last = first;
+            while (last < count && events[last].sampleOffset < start + length)
+                events[last++].sampleOffset -= start;
+            engine.process (left + start, scratch.data(), length, std::span (events.data() + first, last - first));
+            first = last;
+        }
     }
 
     juce::AudioProcessorEditor* TimbreLabProcessor::createEditor()
     {
-        return new juce::GenericAudioProcessorEditor (*this);
+        return new TimbreLabEditor (*this);
     }
 
     bool TimbreLabProcessor::hasEditor() const { return true; }
@@ -123,6 +177,7 @@ namespace timbrelab
             juce::Logger::writeToLog ("Timbre Lab: " + toJuce (warning));
 
         pushMacrosToParameters();
+        engine.loadInstrument (playedGraph(), state.polyphony);
     }
 
     const core::PresetState& TimbreLabProcessor::currentState() const
@@ -133,6 +188,59 @@ namespace timbrelab
     juce::String TimbreLabProcessor::lastStateError() const
     {
         return lastError;
+    }
+
+    core::InstrumentGraph TimbreLabProcessor::playedGraph() const
+    {
+        core::OverrideSet overrides;
+        for (const auto& o : state.overrides)
+            overrides.set (o.node, o.param, o.value);
+        return core::applyOverrides (state.graph, overrides);
+    }
+
+    bool TimbreLabProcessor::hasGraphParameter (const std::string& node, const std::string& param) const
+    {
+        for (const auto& n : state.graph.nodes)
+        {
+            if (n.id != node)
+                continue;
+            const auto* spec = core::mvpNodeCatalog().find (n.type);
+            return spec != nullptr
+                && std::any_of (spec->params.begin(), spec->params.end(), [&] (const auto& p) { return p.name == param; });
+        }
+        return false;
+    }
+
+    bool TimbreLabProcessor::setParameterOverride (const std::string& node, const std::string& param, float value)
+    {
+        if (! hasGraphParameter (node, param))
+            return false;
+
+        auto& overrides = state.overrides;
+        const auto it = std::find_if (overrides.begin(), overrides.end(),
+                                      [&] (const auto& o) { return o.node == node && o.param == param; });
+        if (it != overrides.end())
+            it->value = value;
+        else
+            overrides.push_back ({ node, param, value });
+
+        engine.updateParameters (playedGraph());
+        return true;
+    }
+
+    bool TimbreLabProcessor::resetParameterOverride (const std::string& node, const std::string& param)
+    {
+        if (! hasGraphParameter (node, param))
+            return false;
+
+        std::erase_if (state.overrides, [&] (const auto& o) { return o.node == node && o.param == param; });
+        engine.updateParameters (playedGraph());
+        return true;
+    }
+
+    juce::MidiKeyboardState& TimbreLabProcessor::keyboardState()
+    {
+        return keyboard;
     }
 }
 

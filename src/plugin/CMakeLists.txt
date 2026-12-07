@@ -8,7 +8,7 @@ juce_add_plugin(TimbreLab
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
-    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     VST3_CATEGORIES Instrument Synth
     COPY_PLUGIN_AFTER_BUILD TRUE
     NEEDS_WEB_BROWSER FALSE
@@ -16,6 +16,7 @@ juce_add_plugin(TimbreLab
 
 target_sources(TimbreLab
     PRIVATE
+        PluginEditor.cpp
         PluginProcessor.cpp)
 
 target_compile_definitions(TimbreLab

@@ -23,13 +23,14 @@ tests/plugin ──────────────────────�
 
 | Alvo CMake | Pasta | Responsabilidade |
 | ---------- | ----- | ---------------- |
-| `timbrelab_core` | `src/core` | Biblioteca estática em C++ puro: macros, DNA, Influence Map, PRNG, grafo, overrides, preset |
-| `TimbreLab` | `src/plugin` | Código compartilhado do plugin (JUCE); gera `TimbreLab_Standalone` e `TimbreLab_VST3` |
+| `timbrelab_core` | `src/core` | Biblioteca estática em C++ puro: macros, DNA, Influence Map, PRNG, grafo, overrides, preset e motor de áudio (`src/core/dsp`) |
+| `TimbreLab` | `src/plugin` | Código compartilhado do plugin (JUCE): processor e editor; gera `TimbreLab_Standalone` e `TimbreLab_VST3` |
 | `timbrelab_tests` | `tests/core` | Testes do núcleo, sem JUCE |
 | `timbrelab_plugin_tests` | `tests/plugin` | Testes do processor; liga o alvo `TimbreLab` |
 
-Todos os tipos do núcleo ficam no namespace `timbrelab::core`, com headers
-públicos em `src/core/include/timbrelab/core/`.
+Os tipos de dados do núcleo ficam no namespace `timbrelab::core`
+(`src/core/include/timbrelab/core/`); o motor de áudio em `timbrelab::dsp`
+(`src/core/include/timbrelab/dsp/`).
 
 ## Invariantes
 
@@ -48,22 +49,42 @@ públicos em `src/core/include/timbrelab/core/`.
   `core::mvpNodeCatalog()` (detalhes em
   [`../specs/preset-e-estado.md`](../specs/preset-e-estado.md)).
 
-## Estado do processor
+## Processor
 
-O processor guarda um `core::PresetState` e o último erro de restauração
-(`currentState()`, `lastStateError()`).
+O processor guarda um `core::PresetState`, o último erro de restauração
+(`currentState()`, `lastStateError()`), um `dsp::Engine` e o estado do teclado
+na tela.
 
+```
+host MIDI ─┐
+           ├─► processBlock ─► NoteEvent[] ─► dsp::Engine::process ─► buffer
+teclado ───┘        ▲
+                    └─ master (APVTS) ─► setMasterDb
+
+mensagens: estado/overrides ─► playedGraph() ─► loadInstrument / updateParameters
+```
+
+- **Grafo tocado** = `applyOverrides(state.graph, state.overrides)`
+  (`playedGraph()`). O construtor e `setStateInformation` chamam
+  `loadInstrument`; editar ou remover override chama `updateParameters`.
 - Os valores das macros vivem nos parâmetros do host (APVTS) e são copiados
   para o estado **só** em `getStateInformation`; fora disso,
-  `currentState().macros` pode estar defasado.
+  `currentState().macros` pode estar defasado. Das macros, só `master` age no
+  som.
 - Após restaurar um estado, os valores de macro do estado são enviados aos
   parâmetros do host.
-- `processBlock` hoje apenas limpa o buffer (silêncio); não lê o estado.
+- `processBlock` não aloca: os eventos MIDI vão para um array fixo de 1024
+  posições (excedentes são descartados); em saída mono o canal direito vai
+  para um buffer de rascunho e blocos maiores que o preparado são divididos.
+- `getStateInformation`, `setStateInformation`, `setParameterOverride` e
+  `resetParameterOverride` rodam fora da thread de áudio.
 
 ## Referências
 
 - Build raiz: [`CMakeLists.txt`](../../../CMakeLists.txt)
 - Núcleo: [`src/core/CMakeLists.txt`](../../../src/core/CMakeLists.txt)
 - Plugin: [`src/plugin/CMakeLists.txt`](../../../src/plugin/CMakeLists.txt),
-  [`src/plugin/PluginProcessor.cpp`](../../../src/plugin/PluginProcessor.cpp)
+  [`src/plugin/PluginProcessor.cpp`](../../../src/plugin/PluginProcessor.cpp),
+  [`src/plugin/PluginEditor.cpp`](../../../src/plugin/PluginEditor.cpp)
+- Motor: [`src/core/dsp/Engine.cpp`](../../../src/core/dsp/Engine.cpp)
 - Testes: [`tests/CMakeLists.txt`](../../../tests/CMakeLists.txt)

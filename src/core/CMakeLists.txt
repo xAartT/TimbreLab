@@ -6,7 +6,9 @@ add_library(timbrelab_core STATIC
     Overrides.cpp
     Preset.cpp
     Random.cpp
-    TimbreDna.cpp)
+    TimbreDna.cpp
+    dsp/Engine.cpp
+    dsp/Modulation.cpp)
 
 target_include_directories(timbrelab_core PUBLIC include)
 

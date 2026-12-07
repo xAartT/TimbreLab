@@ -1,0 +1,369 @@
+#include "PluginEditor.h"
+
+#include "timbrelab/core/Graph.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace timbrelab
+{
+    //==============================================================================
+    const juce::Colour TimbreLabLookAndFeel::black { 0xff000000 };
+    const juce::Colour TimbreLabLookAndFeel::gold { 0xffd4af37 };
+    const juce::Colour TimbreLabLookAndFeel::goldDim { 0xff5c4c18 };
+    const juce::Colour TimbreLabLookAndFeel::panel { 0xff0b0b0b };
+
+    TimbreLabLookAndFeel::TimbreLabLookAndFeel()
+    {
+        setColour (juce::ResizableWindow::backgroundColourId, black);
+        setColour (juce::Label::textColourId, gold);
+        setColour (juce::Slider::thumbColourId, gold);
+        setColour (juce::Slider::rotarySliderFillColourId, gold);
+        setColour (juce::Slider::rotarySliderOutlineColourId, goldDim);
+        setColour (juce::Slider::trackColourId, gold);
+        setColour (juce::Slider::backgroundColourId, goldDim);
+        setColour (juce::Slider::textBoxTextColourId, gold);
+        setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+        setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
+        setColour (juce::Slider::textBoxHighlightColourId, goldDim);
+        setColour (juce::TextEditor::textColourId, gold);
+        setColour (juce::TextEditor::backgroundColourId, black);
+        setColour (juce::TextEditor::highlightColourId, goldDim);
+        setColour (juce::CaretComponent::caretColourId, gold);
+        setColour (juce::ScrollBar::thumbColourId, goldDim);
+
+        setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xff141414));
+        setColour (juce::MidiKeyboardComponent::blackNoteColourId, black);
+        setColour (juce::MidiKeyboardComponent::keySeparatorLineColourId, goldDim);
+        setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, gold.withAlpha (0.25f));
+        setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, gold.withAlpha (0.8f));
+        setColour (juce::MidiKeyboardComponent::textLabelColourId, goldDim);
+        setColour (juce::MidiKeyboardComponent::shadowColourId, juce::Colours::transparentBlack);
+        setColour (juce::MidiKeyboardComponent::upDownButtonBackgroundColourId, black);
+        setColour (juce::MidiKeyboardComponent::upDownButtonArrowColourId, gold);
+    }
+
+    void TimbreLabLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float pos,
+                                                 float startAngle, float endAngle, juce::Slider& slider)
+    {
+        const auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (4.0f);
+        const float radius = std::min (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+        const auto centre = bounds.getCentre();
+        const float angle = startAngle + pos * (endAngle - startAngle);
+        const float stroke = 2.0f;
+
+        juce::Path track;
+        track.addCentredArc (centre.x, centre.y, radius - stroke, radius - stroke, 0.0f, startAngle, endAngle, true);
+        g.setColour (slider.findColour (juce::Slider::rotarySliderOutlineColourId));
+        g.strokePath (track, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        juce::Path value;
+        value.addCentredArc (centre.x, centre.y, radius - stroke, radius - stroke, 0.0f, startAngle, angle, true);
+        g.setColour (slider.findColour (juce::Slider::rotarySliderFillColourId));
+        g.strokePath (value, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        const juce::Point<float> tip (centre.x + (radius - 6.0f) * std::sin (angle), centre.y - (radius - 6.0f) * std::cos (angle));
+        g.drawLine (juce::Line<float> (centre, tip), 1.5f);
+    }
+
+    //==============================================================================
+    /** Knob de parâmetro: duplo clique remove o override. */
+    class TimbreLabEditor::ParamSlider final : public juce::Slider
+    {
+    public:
+        std::function<void()> onReset;
+
+        void mouseDoubleClick (const juce::MouseEvent&) override
+        {
+            if (onReset)
+                onReset();
+        }
+    };
+
+    namespace
+    {
+        juce::String valueText (const std::string& type, const std::string& param, double value)
+        {
+            const int index = static_cast<int> (std::lround (value));
+            if (type == "oscillator" && param == "wave")
+                return juce::StringArray { "Saw", "Square", "Tri", "Sine" }[std::clamp (index, 0, 3)];
+            if (type == "filter" && param == "mode")
+                return juce::StringArray { "LP", "BP", "HP" }[std::clamp (index, 0, 2)];
+            if (type == "lfo" && param == "shape")
+                return juce::StringArray { "Sine", "Tri", "Square", "Saw" }[std::clamp (index, 0, 3)];
+            if (type == "oscillator" && param == "octave")
+                return juce::String (index);
+            if (std::abs (value) >= 100.0)
+                return juce::String (value, 0);
+            if (std::abs (value) >= 10.0)
+                return juce::String (value, 1);
+            return juce::String (value, 3);
+        }
+
+        bool isDiscrete (const std::string& type, const std::string& param)
+        {
+            return (type == "oscillator" && (param == "wave" || param == "octave"))
+                || (type == "filter" && param == "mode")
+                || (type == "lfo" && param == "shape");
+        }
+    }
+
+    struct TimbreLabEditor::NodeCard
+    {
+        std::string node;
+        std::unique_ptr<juce::Label> header;
+
+        struct Control
+        {
+            std::string param;
+            std::unique_ptr<ParamSlider> slider;
+            std::unique_ptr<juce::Label> label;
+        };
+        std::vector<Control> controls;
+    };
+
+    /** Painel técnico: um cartão por node com parâmetros, um knob por parâmetro. */
+    class TimbreLabEditor::TechnicalPanel final : public juce::Component
+    {
+    public:
+        explicit TechnicalPanel (TimbreLabProcessor& p) : processor (p)
+        {
+            const auto played = processor.playedGraph();
+            for (const auto& node : processor.currentState().graph.nodes)
+            {
+                const auto* spec = core::mvpNodeCatalog().find (node.type);
+                if (spec == nullptr || spec->params.empty())
+                    continue;
+
+                NodeCard card;
+                card.node = node.id;
+                card.header = std::make_unique<juce::Label> (node.id, node.id);
+                card.header->setFont (juce::FontOptions (13.0f, juce::Font::bold));
+                addAndMakeVisible (*card.header);
+
+                const auto* playedNode = findNode (played, node.id);
+
+                for (const auto& ps : spec->params)
+                {
+                    NodeCard::Control control;
+                    control.param = ps.name;
+                    control.slider = std::make_unique<ParamSlider>();
+                    auto& slider = *control.slider;
+                    slider.setComponentID (node.id + "." + ps.name);
+                    slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+                    slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 64, 16);
+                    slider.setRange (ps.minValue, ps.maxValue, isDiscrete (node.type, ps.name) ? 1.0 : 0.0);
+                    if (node.type == "filter" && ps.name == "cutoff")
+                        slider.setSkewFactorFromMidPoint (std::sqrt (ps.minValue * ps.maxValue));
+                    if (node.type == "lfo" && ps.name == "rate")
+                        slider.setSkewFactorFromMidPoint (1.0);
+
+                    const auto type = node.type;
+                    const auto param = ps.name;
+                    slider.textFromValueFunction = [type, param] (double v) { return valueText (type, param, v); };
+
+                    const float value = playedNode != nullptr && playedNode->params.contains (ps.name)
+                                          ? playedNode->params.at (ps.name) : ps.defaultValue;
+                    slider.setValue (value, juce::dontSendNotification);
+
+                    const auto nodeId = node.id;
+                    slider.onValueChange = [this, nodeId, param, &slider] {
+                        processor.setParameterOverride (nodeId, param, static_cast<float> (slider.getValue()));
+                        refreshMarks();
+                    };
+                    slider.onReset = [this, nodeId, param, &slider] {
+                        processor.resetParameterOverride (nodeId, param);
+                        if (const auto* n = findNode (processor.playedGraph(), nodeId); n != nullptr && n->params.contains (param))
+                            slider.setValue (n->params.at (param), juce::dontSendNotification);
+                        refreshMarks();
+                    };
+                    addAndMakeVisible (slider);
+
+                    control.label = std::make_unique<juce::Label> (ps.name, ps.name);
+                    control.label->setJustificationType (juce::Justification::centred);
+                    control.label->setFont (juce::FontOptions (11.0f));
+                    addAndMakeVisible (*control.label);
+
+                    card.controls.push_back (std::move (control));
+                }
+                cards.push_back (std::move (card));
+            }
+            refreshMarks();
+        }
+
+        std::vector<ParameterControl> controls()
+        {
+            std::vector<ParameterControl> result;
+            for (auto& card : cards)
+                for (auto& c : card.controls)
+                    result.push_back ({ card.node, c.param, c.slider.get() });
+            return result;
+        }
+
+        /** Altura necessária para a largura dada. */
+        int layout (int width)
+        {
+            constexpr int knob = 64, labelHeight = 14, headerHeight = 20, gap = 12, perRow = 4;
+            const int cardWidth = perRow * knob + 16;
+            const int columns = std::max (1, (width - gap) / (cardWidth + gap));
+            const int cardHeight = headerHeight + knob + 16 + labelHeight + 10;
+
+            int i = 0;
+            int bottom = 0;
+            for (auto& card : cards)
+            {
+                const int col = i % columns, row = i / columns;
+                const int cx = gap + col * (cardWidth + gap);
+                const int cy = gap + row * (cardHeight + gap);
+                card.header->setBounds (cx + 6, cy, cardWidth - 12, headerHeight);
+                int k = 0;
+                for (auto& c : card.controls)
+                {
+                    const int kx = cx + 8 + k * knob;
+                    c.slider->setBounds (kx, cy + headerHeight, knob, knob + 16);
+                    c.label->setBounds (kx, cy + headerHeight + knob + 16, knob, labelHeight);
+                    ++k;
+                }
+                cardBounds.set (i, { cx, cy, cardWidth, cardHeight });
+                bottom = cy + cardHeight;
+                ++i;
+            }
+            return bottom + gap;
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            for (int i = 0; i < cardBounds.size(); ++i)
+            {
+                g.setColour (TimbreLabLookAndFeel::panel);
+                g.fillRoundedRectangle (cardBounds[i].toFloat(), 6.0f);
+                g.setColour (TimbreLabLookAndFeel::goldDim);
+                g.drawRoundedRectangle (cardBounds[i].toFloat().reduced (0.5f), 6.0f, 1.0f);
+            }
+        }
+
+    private:
+        static const core::Node* findNode (const core::InstrumentGraph& graph, const std::string& id)
+        {
+            for (const auto& n : graph.nodes)
+                if (n.id == id)
+                    return &n;
+            return nullptr;
+        }
+
+        /** Parâmetro com override: rótulo com marcador e knob em dourado pleno; demais, dourado discreto. */
+        void refreshMarks()
+        {
+            const auto& overrides = processor.currentState().overrides;
+            for (auto& card : cards)
+                for (auto& c : card.controls)
+                {
+                    const bool overridden = std::any_of (overrides.begin(), overrides.end(), [&] (const auto& o) {
+                        return o.node == card.node && o.param == c.param;
+                    });
+                    c.label->setText (overridden ? "• " + c.param : juce::String (c.param), juce::dontSendNotification);
+                    c.slider->setColour (juce::Slider::rotarySliderFillColourId,
+                                         overridden ? TimbreLabLookAndFeel::gold : TimbreLabLookAndFeel::gold.withAlpha (0.55f));
+                }
+        }
+
+        TimbreLabProcessor& processor;
+        std::vector<NodeCard> cards;
+        juce::Array<juce::Rectangle<int>> cardBounds;
+    };
+
+    //==============================================================================
+    TimbreLabEditor::TimbreLabEditor (TimbreLabProcessor& p)
+        : AudioProcessorEditor (p),
+          processor (p),
+          keyboardComponent (p.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard)
+    {
+        setLookAndFeel (&lookAndFeel);
+
+        title.setText ("TIMBRE LAB", juce::dontSendNotification);
+        title.setFont (juce::FontOptions (18.0f, juce::Font::bold));
+        addAndMakeVisible (title);
+
+        master.setComponentID ("master");
+        master.setSliderStyle (juce::Slider::LinearHorizontal);
+        master.setTextBoxStyle (juce::Slider::TextBoxRight, false, 64, 18);
+        master.setTextValueSuffix (" dB");
+        addAndMakeVisible (master);
+        masterAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (p.parameterState(), "master", master);
+
+        masterLabel.setText ("master", juce::dontSendNotification);
+        masterLabel.setJustificationType (juce::Justification::centredRight);
+        addAndMakeVisible (masterLabel);
+
+        panel = std::make_unique<TechnicalPanel> (p);
+        viewport.setViewedComponent (panel.get(), false);
+        viewport.setScrollBarsShown (true, false);
+        addAndMakeVisible (viewport);
+
+        keyboardComponent.setVelocity (100.0f / 127.0f, true);
+        keyboardComponent.setKeyPressBaseOctave (keyboardOctave);
+        keyboardComponent.setLowestVisibleKey (36);
+        addAndMakeVisible (keyboardComponent);
+
+        setResizable (true, true);
+        setResizeLimits (700, 450, 1800, 1200);
+        setSize (900, 600);
+    }
+
+    TimbreLabEditor::~TimbreLabEditor()
+    {
+        masterAttachment.reset();
+        setLookAndFeel (nullptr);
+    }
+
+    juce::MidiKeyboardComponent& TimbreLabEditor::keyboard()
+    {
+        return keyboardComponent;
+    }
+
+    std::vector<TimbreLabEditor::ParameterControl> TimbreLabEditor::parameterControls()
+    {
+        return panel->controls();
+    }
+
+    void TimbreLabEditor::paint (juce::Graphics& g)
+    {
+        g.fillAll (TimbreLabLookAndFeel::black);
+        g.setColour (TimbreLabLookAndFeel::goldDim);
+        g.drawHorizontalLine (48, 0.0f, static_cast<float> (getWidth()));
+    }
+
+    void TimbreLabEditor::resized()
+    {
+        auto area = getLocalBounds();
+
+        auto top = area.removeFromTop (48).reduced (16, 10);
+        title.setBounds (top.removeFromLeft (200));
+        master.setBounds (top.removeFromRight (240));
+        masterLabel.setBounds (top.removeFromRight (70));
+
+        keyboardComponent.setBounds (area.removeFromBottom (96).reduced (12, 8));
+
+        viewport.setBounds (area);
+        const int width = viewport.getWidth() - viewport.getScrollBarThickness();
+        panel->setSize (width, panel->layout (width));
+    }
+
+    bool TimbreLabEditor::keyPressed (const juce::KeyPress& key)
+    {
+        const auto c = juce::CharacterFunctions::toLowerCase (key.getTextCharacter());
+        if (c == 'z' || c == 'x')
+        {
+            keyboardOctave = std::clamp (keyboardOctave + (c == 'x' ? 1 : -1), 0, 9);
+            keyboardComponent.setKeyPressBaseOctave (keyboardOctave);
+            return true;
+        }
+        return false;
+    }
+
+    void TimbreLabEditor::visibilityChanged()
+    {
+        if (isShowing())
+            keyboardComponent.grabKeyboardFocus();
+    }
+}

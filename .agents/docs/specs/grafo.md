@@ -40,7 +40,8 @@ default, se aceita modulação). `mvpNodeCatalog()` é o catálogo do MVP e é
 | `lfo` | — | `rate`, `shape` |
 | `output` | `in` | — |
 
-Faixas, unidades e defaults: ver o código (`Graph.cpp`).
+Faixas, unidades e defaults: ver o código (`Graph.cpp`). O que cada tipo
+faz no som está em [`motor-de-audio.md`](./motor-de-audio.md).
 
 ## Template do MVP (`mvpTemplate()`)
 
