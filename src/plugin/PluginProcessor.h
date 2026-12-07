@@ -42,6 +42,15 @@ namespace timbrelab
         /** Último erro ao restaurar o estado do DAW (vazio se não houve). */
         juce::String lastStateError() const;
 
+        /** Grava um override de parâmetro de node; false se node/parâmetro não existe no grafo. */
+        bool setParameterOverride (const std::string& node, const std::string& param, float value);
+
+        /** Remove o override; false se node/parâmetro não existe no grafo. */
+        bool resetParameterOverride (const std::string& node, const std::string& param);
+
+        /** Estado do teclado na tela; notas dele entram no mesmo caminho do MIDI do host. */
+        juce::MidiKeyboardState& keyboardState();
+
     private:
         static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 

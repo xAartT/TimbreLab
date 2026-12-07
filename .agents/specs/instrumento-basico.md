@@ -1,6 +1,6 @@
 # Spec — Instrumento básico (motor DSP, MIDI, polifonia, edição e teclado)
 
-**Status:** Fase 2 — testes (spec aprovada pelo dev)
+**Status:** Fase 2 — suíte vermelha, aguardando gate do dev
 **Base:** `Timbre_Lab_Development.md` (Fase 1 do roadmap; seções 6.4, 7.4,
 8.1), `.agents/docs/` (contrato de dados implementado)
 
@@ -139,9 +139,9 @@ template.
   fundamental, ausente (< −80 dB) com `index` 0.
 - **CA-5** Noise com `color` 0 tem menos energia acima de 5 kHz que com
   `color` 1 (≥ 20 dB de diferença).
-- **CA-6** Filtro, cutoff 1000 Hz, `resonance` 0: LP atenua 4 kHz ≥ 20 dB e
-  passa 250 Hz (±3 dB); HP atenua 250 Hz ≥ 20 dB e passa 4 kHz (±3 dB); BP
-  atenua 250 Hz e 4 kHz ≥ 10 dB em relação a 1 kHz.
+- **CA-6** Filtro, cutoff 1000 Hz: com `resonance` 0, LP atenua 4 kHz ≥ 20 dB
+  e passa 250 Hz (±3 dB), e HP atenua 250 Hz ≥ 20 dB e passa 4 kHz (±3 dB);
+  com `resonance` 0,5, BP atenua 250 Hz e 4 kHz ≥ 10 dB em relação a 1 kHz.
 - **CA-7** Envelope: pico do ataque em `attack` (±5 ms); nível de sustain
   atingido (±1 dB) após `decay`; após note off, sinal ≤ −60 dB do nível de
   sustain ao fim de `release`.
@@ -221,7 +221,32 @@ template.
 | 17 | Características ocultas no editor até terem efeito | dev |
 | 18 | Pitch bend, mod wheel, sustain e afins fora desta fase | dev |
 | 19 | Janela do editor 900×600, redimensionável | dev |
+| 20 | CA-6: passa-banda medido com `resonance` 0,5 (com Q 0,5 a atenuação teórica a 250 Hz é ~6,5 dB) — correção descoberta na Fase 2 | LLM ⚠ |
 
 ## CA → teste(s)
 
-Preenchida na Fase 2.
+| CA | Teste(s) |
+|----|----------|
+| CA-1 | `tests/core/dsp/OscillatorTests.cpp` — oscilador soa na afinação da nota com octave e detune em qualquer taxa de amostragem |
+| CA-2 | `tests/core/dsp/OscillatorTests.cpp` — formas de onda têm o conteúdo harmônico esperado |
+| CA-3 | `tests/core/dsp/OscillatorTests.cpp` — saw em nota aguda tem aliasing atenuado |
+| CA-4 | `tests/core/dsp/SourceTests.cpp` — operador FM gera bandas laterais inarmônicas só com índice maior que zero |
+| CA-5 | `tests/core/dsp/SourceTests.cpp` — cor do ruído controla a energia em altas frequências |
+| CA-6 | `tests/core/dsp/FilterEnvelopeTests.cpp` — filtro passa-baixa, passa-alta e passa-banda atenuam fora da banda |
+| CA-7 | `tests/core/dsp/FilterEnvelopeTests.cpp` — envelope de amplitude segue ataque, decay, sustain e release |
+| CA-8 | `tests/core/dsp/ModulationTests.cpp` — modulação aditiva desloca o valor normalizado, linear ou logarítmico, limitado à faixa; envelope em amp.gain modula de forma multiplicativa |
+| CA-9 | `tests/core/dsp/VoiceTests.cpp` — velocity escala o volume pela curva quadrática |
+| CA-10 | `tests/core/dsp/VoiceTests.cpp` — master em dB ajusta o ganho de saída |
+| CA-11 | `tests/core/dsp/VoiceTests.cpp` — spread zero mantém o centro e spread máximo alterna os lados por nota |
+| CA-12 | `tests/core/dsp/VoiceTests.cpp` — nota além da polifonia rouba a voz mais antiga, preferindo vozes em release |
+| CA-13 | `tests/core/dsp/VoiceTests.cpp` — note on de nota que já soa não ocupa outra voz |
+| CA-14 | `tests/core/dsp/VoiceTests.cpp` — sem notas a saída é zero e após o release nenhuma voz fica ativa |
+| CA-15 | `tests/core/dsp/VoiceTests.cpp` — note on respeita o offset dentro do bloco |
+| CA-16 | `tests/core/dsp/InstrumentChangeTests.cpp` — carregar instrumento silencia as vozes ativas em até 30 ms e notas novas usam o grafo novo |
+| CA-17 | `tests/core/dsp/InstrumentChangeTests.cpp` — atualizar parâmetros muda a nota que está soando sem silenciá-la nem reiniciar o envelope |
+| CA-18 | `tests/core/dsp/RealtimeTests.cpp` — processamento de áudio com eventos de nota não aloca memória |
+| CA-19 | `tests/core/dsp/RealtimeTests.cpp` — parâmetros extremos nunca produzem NaN, infinito ou amostras fora de ±16 |
+| CA-20 | `tests/plugin/ProcessorAudioTests.cpp` — nota do teclado na tela ou do MIDI do host gera áudio |
+| CA-21 | `tests/plugin/ProcessorAudioTests.cpp` — override de parâmetro pelo processor altera o som, persiste no estado e pode ser removido |
+| CA-22 | `tests/plugin/EditorTests.cpp` — editor tem teclado na tela e um controle por parâmetro de node, sem as características |
+| CA-23 | `tests/plugin/EditorTests.cpp` — editor usa fundo preto e destaque dourado |

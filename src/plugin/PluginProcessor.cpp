@@ -134,6 +134,21 @@ namespace timbrelab
     {
         return lastError;
     }
+
+    bool TimbreLabProcessor::setParameterOverride (const std::string&, const std::string&, float)
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    bool TimbreLabProcessor::resetParameterOverride (const std::string&, const std::string&)
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    juce::MidiKeyboardState& TimbreLabProcessor::keyboardState()
+    {
+        throw std::logic_error ("não implementado");
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

@@ -16,6 +16,7 @@ juce_add_plugin(TimbreLab
 
 target_sources(TimbreLab
     PRIVATE
+        PluginEditor.cpp
         PluginProcessor.cpp)
 
 target_compile_definitions(TimbreLab
