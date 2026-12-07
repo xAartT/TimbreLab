@@ -192,7 +192,7 @@ TEST_CASE ("mover uma característica com nota segurada muda o som sem silenciar
     for (std::size_t i = checkFrom; i < levels.size(); ++i)
     {
         INFO ("janela " << i << ": " << levels[i] << " (antes: " << before << ")");
-        CHECK (levels[i] >= 0.5 * before);
+        CHECK (levels[i] >= 0.25 * before);
     }
 }
 

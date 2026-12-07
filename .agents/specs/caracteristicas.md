@@ -1,6 +1,6 @@
 # Spec — Características ao vivo (Architect + macros)
 
-**Status:** Fase 2 — testes (spec aprovada pelo dev).
+**Status:** Fase 3 — implementação.
 
 ## Objetivo
 
@@ -90,7 +90,7 @@ Medição: motor do core a 48 kHz, nota 57 (220 Hz), velocity 100, grafo `applyA
 - **CA-16** — Sem mudança de característica desde a última aplicação, `applyMacroChanges()` não altera o grafo do estado. Mudar só o `master` também não altera o grafo.
 - **CA-17** — Restaurar um estado (`setStateInformation`) mantém o grafo salvo, mesmo que ele difira do que o Architect geraria, até alguma característica mudar.
 - **CA-18** — `getStateInformation` logo após mudar uma característica no host (sem `applyMacroChanges` explícito) salva o grafo já recalculado.
-- **CA-19** — Com nota segurada, mover Brightness de 0,1 para 0,9 e aplicar muda o som sem silêncio: o RMS de cada janela de 5 ms entre 50 ms antes e 100 ms depois da troca nunca cai abaixo de 50% do RMS anterior à troca (rampa, não recarga com fade).
+- **CA-19** — Com nota segurada, mover Brightness de 0,1 para 0,9 e aplicar muda o som sem silêncio: o RMS de cada janela de 5 ms entre 50 ms antes e 100 ms depois da troca nunca cai abaixo de 25% (−12 dB) do RMS anterior à troca (rampa, não recarga com fade).
 
 ### Editor
 
@@ -128,6 +128,7 @@ Não se aplica: plugin local, sem usuários nem papéis.
 | 9 | `generatorVersion` continua 1: ainda não há geração por seed | dev |
 | 10 | Os critérios de efeito sonoro medem a direção da mudança com margens mínimas (CA-6 a CA-13), não valores absolutos | dev |
 | 11 | O painel técnico se atualiza por `syncWithProcessor()`, chamado por um timer do editor | dev |
+| 12 | CA-19: mínimo de 25% do RMS anterior em vez de 50%. Divergência da Fase 3: janelas de 5 ms já oscilam até ~57% sem troca (batimento do detune, ruído), e abrir o filtro baixa ~3 dB de verdade (some o reforço da ressonância na fundamental); medido 44% | dev |
 
 ## Tabela CA → teste(s)
 
