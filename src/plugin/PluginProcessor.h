@@ -2,6 +2,8 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include "timbrelab/core/Preset.h"
+
 namespace timbrelab
 {
     /** Fase 0: instrumento mínimo que recebe MIDI e produz silêncio. */
@@ -33,6 +35,12 @@ namespace timbrelab
 
         void getStateInformation (juce::MemoryBlock& destData) override;
         void setStateInformation (const void* data, int sizeInBytes) override;
+
+        /** Estado completo atual do instrumento. */
+        const core::PresetState& currentState() const;
+
+        /** Último erro ao restaurar o estado do DAW (vazio se não houve). */
+        juce::String lastStateError() const;
 
     private:
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabProcessor)

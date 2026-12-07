@@ -1,6 +1,6 @@
 # Spec — Contrato de dados do núcleo (MVP)
 
-**Status:** Fase 1 — aprovada pelo dev em 07/12/2026; próxima: Fase 2 (após Fase 0 do roadmap)
+**Status:** Fase 2 — suíte vermelha, aguardando gate do dev
 **Base:** `Timbre_Lab_Development.md` v0.2, seções 5, 6, 7 e 14
 
 ## Objetivo
@@ -118,9 +118,11 @@ não os números):
 - Gerador: **SplitMix64** para derivar sementes; **xoshiro256\*\*** para as
   sequências.
 - Seed do usuário: inteiro sem sinal de 64 bits.
-- Sequência de um subsistema: `xoshiro256**` semeado com
-  `SplitMix64(seed XOR FNV-1a-64(subsystemId))`, onde `subsystemId` é uma
-  string estável (ex.: `"dna.harmonic"`).
+- Sequência de um subsistema: `xoshiro256**` cujo estado (4 × 64 bits)
+  são as **4 primeiras saídas** de um `SplitMix64` iniciado com
+  `seed XOR FNV-1a-64(subsystemId)`. `subsystemId` é uma string estável
+  (ex.: `"dna.harmonic"`), em UTF-8; FNV-1a-64 padrão (offset
+  `0xcbf29ce484222325`, primo `0x100000001b3`).
 - Distribuições próprias: `uniform01` = `(next() >> 11) · 2⁻⁵³` (double em
   [0, 1)); `uniformRange(a, b)` = `a + (b − a) · uniform01`. Nenhuma
   `std::*_distribution`.
@@ -291,11 +293,29 @@ no default, `dnaBase` todo 0.5, sem locks nem overrides.
 | 16 | Estado inicial do plugin (D7) | dev |
 | 17 | Analisador espectral fora desta spec (spec da Fase 4) | dev |
 | 18 | Free Generation: `c0` = valores atuais das macros (mesma regra da Guided) | dev |
+| 19 | Estado do xoshiro = 4 saídas consecutivas do SplitMix64 (precisão de D4 descoberta na Fase 2) | LLM ⚠ |
 
 ## CA → teste(s)
 
-Preenchida na Fase 2.
-
 | CA | Teste(s) |
 |----|----------|
-| CA-1 … CA-20 | — |
+| CA-1 | `tests/core/MacroTests.cpp` — catálogo de macros tem as 9 macros do host com IDs, nomes, faixas e defaults, em ordem; `tests/plugin/PluginStateTests.cpp` — host vê as 9 macros, e a lista não muda ao restaurar um estado |
+| CA-2 | `tests/core/RandomTests.cpp` — sequência de seed e subsistema fixos reproduz os valores de referência (seeds 0, 1234, 2⁶⁴−1) |
+| CA-3 | `tests/core/RandomTests.cpp` — sequência de um subsistema não depende do consumo de outros subsistemas |
+| CA-4 | `tests/core/RandomTests.cpp` — seeds ou subsistemas diferentes produzem sequências diferentes |
+| CA-5 | `tests/core/RandomTests.cpp` — distribuições uniformes ficam dentro do intervalo semiaberto |
+| CA-6 | `tests/core/InfluenceMapTests.cpp` — com as macros nos valores da geração o DNA efetivo é igual ao base |
+| CA-7 | `tests/core/InfluenceMapTests.cpp` — DNA efetivo soma as influências ponderadas pelo deslocamento de cada macro desde a geração |
+| CA-8 | `tests/core/InfluenceMapTests.cpp` — DNA efetivo fica sempre em [0, 1] |
+| CA-9 | `tests/core/InfluenceMapTests.cpp` — aumentar uma característica move os campos influenciados no sentido do peso |
+| CA-10 | `tests/core/GraphTests.cpp` — template do MVP tem os nodes e o roteamento de áudio definidos e é um grafo válido |
+| CA-11 | `tests/core/GraphTests.cpp` — validação rejeita grafos estruturalmente inválidos apontando o motivo (9 seções) |
+| CA-12 | `tests/core/OverrideTests.cpp` — parâmetro com override ignora as macros até o reset e depois volta ao valor calculado |
+| CA-13 | `tests/core/PresetTests.cpp` — salvar e carregar um preset reproduz o estado idêntico (seeds 0, 2⁵³+1, 2⁶⁴−1) |
+| CA-14 | `tests/core/PresetTests.cpp` — preset de versão de formato mais nova é recusado sem alterar o estado |
+| CA-15 | `tests/core/PresetTests.cpp` — preset malformado, incompleto ou com grafo inválido é recusado sem alterar o estado (7 seções; 9 campos obrigatórios) |
+| CA-16 | `tests/core/PresetTests.cpp` — campos desconhecidos no preset são ignorados |
+| CA-17 | `tests/core/PresetTests.cpp` — valores de macro e de DNA fora de faixa são limitados com aviso |
+| CA-18 | `tests/core/PresetTests.cpp` — preset de outra versão do gerador carrega o grafo salvo sem regenerar |
+| CA-19 | `tests/plugin/PluginStateTests.cpp` — estado inválido vindo do DAW deixa o plugin no estado inicial e registra o erro |
+| CA-20 | `tests/core/PresetTests.cpp` — lock de dimensão inexistente é ignorado |

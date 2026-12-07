@@ -10,6 +10,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(TIMBRELAB_BUILD_PLUGIN "Build the JUCE plugin (Standalone + VST3)" ON)
 option(TIMBRELAB_BUILD_TESTS "Build the unit tests" ON)
 
+set(JSON_Install OFF CACHE INTERNAL "")
+add_subdirectory(external/json EXCLUDE_FROM_ALL)
+
 # Núcleo: C++ puro, sem JUCE, testável sem host.
 add_subdirectory(src/core)
 

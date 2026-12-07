@@ -43,6 +43,16 @@ namespace timbrelab
 
     void TimbreLabProcessor::getStateInformation (juce::MemoryBlock&) {}
     void TimbreLabProcessor::setStateInformation (const void*, int) {}
+
+    const core::PresetState& TimbreLabProcessor::currentState() const
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    juce::String TimbreLabProcessor::lastStateError() const
+    {
+        throw std::logic_error ("não implementado");
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
