@@ -1,5 +1,7 @@
 #include "timbrelab/core/Preset.h"
 
+#include "timbrelab/core/Architect.h"
+
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
@@ -397,7 +399,7 @@ namespace timbrelab::core
 
         state.locks.clear();
         state.dnaBase.fields.fill (0.5f);
-        state.graph = mvpTemplate();
+        state.graph = applyArchitect (mvpTemplate(), state.dnaBase);
         state.overrides.clear();
         state.polyphony = 16;
         return state;

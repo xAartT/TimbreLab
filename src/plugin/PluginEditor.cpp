@@ -1,8 +1,7 @@
 #include "PluginEditor.h"
 
-#include <stdexcept>
-
 #include "timbrelab/core/Graph.h"
+#include "timbrelab/core/Macros.h"
 
 #include <algorithm>
 #include <cmath>
@@ -202,6 +201,23 @@ namespace timbrelab
             return result;
         }
 
+        /** Knobs passam a mostrar o valor do grafo tocado (grafo do estado ou override). */
+        void syncValues()
+        {
+            const auto played = processor.playedGraph();
+            for (auto& card : cards)
+            {
+                const auto* node = findNode (played, card.node);
+                if (node == nullptr)
+                    continue;
+                for (auto& c : card.controls)
+                    if (const auto it = node->params.find (c.param); it != node->params.end()
+                        && std::abs (c.slider->getValue() - static_cast<double> (it->second)) > 1e-6)
+                        c.slider->setValue (it->second, juce::dontSendNotification);
+            }
+            refreshMarks();
+        }
+
         /** Altura necessária para a largura dada. */
         int layout (int width)
         {
@@ -297,6 +313,25 @@ namespace timbrelab
         masterLabel.setJustificationType (juce::Justification::centredRight);
         addAndMakeVisible (masterLabel);
 
+        const auto macros = core::macroCatalog();
+        for (std::size_t i = 0; i < core::kNumCharacteristics; ++i)
+        {
+            const auto id = juce::String::fromUTF8 (macros[i].id.data(), static_cast<int> (macros[i].id.size()));
+            auto& knob = characteristicKnobs[i];
+            knob.setComponentID (id);
+            knob.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+            knob.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+            knob.setColour (juce::Slider::rotarySliderFillColourId, TimbreLabLookAndFeel::gold);
+            addAndMakeVisible (knob);
+            characteristicAttachments[i] = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (p.parameterState(), id, knob);
+
+            auto& label = characteristicLabels[i];
+            label.setText (juce::String::fromUTF8 (macros[i].name.data(), static_cast<int> (macros[i].name.size())), juce::dontSendNotification);
+            label.setJustificationType (juce::Justification::centred);
+            label.setFont (juce::FontOptions (12.0f));
+            addAndMakeVisible (label);
+        }
+
         panel = std::make_unique<TechnicalPanel> (p);
         viewport.setViewedComponent (panel.get(), false);
         viewport.setScrollBarsShown (true, false);
@@ -310,11 +345,15 @@ namespace timbrelab
         setResizable (true, true);
         setResizeLimits (700, 450, 1800, 1200);
         setSize (900, 600);
+        startTimerHz (15);
     }
 
     TimbreLabEditor::~TimbreLabEditor()
     {
+        stopTimer();
         masterAttachment.reset();
+        for (auto& a : characteristicAttachments)
+            a.reset();
         setLookAndFeel (nullptr);
     }
 
@@ -330,7 +369,12 @@ namespace timbrelab
 
     void TimbreLabEditor::syncWithProcessor()
     {
-        throw std::logic_error ("não implementado");
+        panel->syncValues();
+    }
+
+    void TimbreLabEditor::timerCallback()
+    {
+        syncWithProcessor();
     }
 
     void TimbreLabEditor::paint (juce::Graphics& g)
@@ -338,6 +382,7 @@ namespace timbrelab
         g.fillAll (TimbreLabLookAndFeel::black);
         g.setColour (TimbreLabLookAndFeel::goldDim);
         g.drawHorizontalLine (48, 0.0f, static_cast<float> (getWidth()));
+        g.drawHorizontalLine (48 + 96, 0.0f, static_cast<float> (getWidth()));
     }
 
     void TimbreLabEditor::resized()
@@ -350,6 +395,15 @@ namespace timbrelab
         masterLabel.setBounds (top.removeFromRight (70));
 
         keyboardComponent.setBounds (area.removeFromBottom (96).reduced (12, 8));
+
+        auto row = area.removeFromTop (96).reduced (12, 6);
+        const int cell = row.getWidth() / static_cast<int> (core::kNumCharacteristics);
+        for (std::size_t i = 0; i < core::kNumCharacteristics; ++i)
+        {
+            auto slot = row.removeFromLeft (cell);
+            characteristicLabels[i].setBounds (slot.removeFromBottom (18));
+            characteristicKnobs[i].setBounds (slot.withSizeKeepingCentre (std::min (slot.getWidth(), slot.getHeight()), slot.getHeight()));
+        }
 
         viewport.setBounds (area);
         const int width = viewport.getWidth() - viewport.getScrollBarThickness();

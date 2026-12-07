@@ -12,10 +12,12 @@
 namespace timbrelab
 {
     /** Instrumento: toca o grafo do estado com polifonia, expõe as macros e guarda o estado. */
-    class TimbreLabProcessor final : public juce::AudioProcessor
+    class TimbreLabProcessor final : public juce::AudioProcessor,
+                                     private juce::Timer
     {
     public:
         TimbreLabProcessor();
+        ~TimbreLabProcessor() override;
 
         void prepareToPlay (double sampleRate, int samplesPerBlock) override;
         void releaseResources() override;
@@ -77,11 +79,17 @@ namespace timbrelab
         /** Aplica os valores de macro do estado aos parâmetros do host. */
         void pushMacrosToParameters();
 
+        void timerCallback() override;
+
+        /** Valores das características do host. */
+        core::CharacteristicValues hostCharacteristics() const;
+
         /** Existe no grafo do estado um node com esse parâmetro? */
         bool hasGraphParameter (const std::string& node, const std::string& param) const;
 
         juce::AudioProcessorValueTreeState parameters;
         core::PresetState state;
+        core::CharacteristicValues appliedMacros {};
         juce::String lastError;
 
         dsp::Engine engine;
