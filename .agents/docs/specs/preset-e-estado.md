@@ -91,7 +91,8 @@ overrides, polifonia 16, grafo = template do MVP com os defaults do catálogo.
   para o **estado inicial**, guarda a mensagem em `lastStateError()` e registra
   no log — sem diálogo, porque o host pode restaurar estado sem interface.
   Avisos também vão para o log. Em ambos os casos, as macros do estado são
-  aplicadas aos parâmetros do host.
+  aplicadas aos parâmetros do host e o grafo tocado é carregado no motor
+  (`loadInstrument`: as vozes ativas fazem fade-out de 30 ms).
 
 ## Referências
 

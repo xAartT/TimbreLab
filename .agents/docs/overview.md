@@ -21,11 +21,14 @@ nível (Brightness, Metallic…), que alteram uma representação interna da
 identidade sonora (**Timbre DNA**); o DNA determina os parâmetros de um
 **grafo** de síntese.
 
-Estado atual do código: o **contrato de dados** do núcleo está implementado e
-testado — macros, DNA, Influence Map, PRNG, grafo com validação, overrides e
-preset em JSON. O plugin compila como **Standalone** e **VST3** (Linux), expõe
-as 9 macros ao host e salva/restaura o estado completo, mas ainda **não produz
-som**: não há motor DSP, Generator nem Architect.
+Estado atual do código: o núcleo tem o **contrato de dados** (macros, DNA,
+Influence Map, PRNG, grafo com validação, overrides, preset em JSON) e o
+**motor de áudio** polifônico que executa o grafo. O plugin compila como
+**Standalone** e **VST3** (Linux), toca por MIDI do host ou pelo teclado na
+tela, expõe as 9 macros ao host, salva/restaura o estado completo e tem um
+painel técnico para editar os parâmetros dos nodes. Ainda não há Generator nem
+Architect: as 8 características não alteram o som; o som vem do grafo do
+estado (template do MVP) mais as edições manuais.
 
 ## Stack resumido
 
@@ -38,9 +41,10 @@ som**: não há motor DSP, Generator nem Architect.
 
 ## Padrão arquitetural vigente
 
-Regra de negócio e estruturas de dados ficam no **núcleo** (`src/core`), que
-não depende de JUCE e é testado sem host. O **plugin** (`src/plugin`) só liga o
-núcleo ao JUCE. Ver [`architecture/overview.md`](./architecture/overview.md).
+Regra de negócio, estruturas de dados e DSP ficam no **núcleo**
+(`src/core`), que não depende de JUCE e é testado sem host. O **plugin**
+(`src/plugin`) liga o núcleo ao JUCE: MIDI, buffers, parâmetros do host,
+estado e interface. Ver [`architecture/overview.md`](./architecture/overview.md).
 
 ## Domínios principais
 
@@ -50,11 +54,15 @@ núcleo ao JUCE. Ver [`architecture/overview.md`](./architecture/overview.md).
 | Determinismo     | PRNG e sequências por subsistema                         | [`specs/determinismo.md`](./specs/determinismo.md) |
 | Grafo            | Formato, catálogo de nodes, template do MVP, validação   | [`specs/grafo.md`](./specs/grafo.md) |
 | Preset e estado  | JSON do preset, carga, erros, estado salvo pelo DAW      | [`specs/preset-e-estado.md`](./specs/preset-e-estado.md) |
+| Motor de áudio   | Vozes, nodes, modulação, troca de instrumento, tempo real | [`specs/motor-de-audio.md`](./specs/motor-de-audio.md) |
+| Interface        | Editor preto e dourado, painel técnico, teclado na tela  | [`specs/interface.md`](./specs/interface.md) |
 
 ## Restrições de produto que valem para código novo
 
 - A interface é **minimalista, em preto e dourado**; a visualização espectral
   é a exceção e usa sua própria paleta (definida na visão).
+- A thread de áudio não aloca memória nem bloqueia (ver
+  [`specs/motor-de-audio.md`](./specs/motor-de-audio.md)).
 - Só as macros são parâmetros do host; parâmetros internos do grafo nunca são
   expostos ao DAW.
 - Carregar um preset nunca regenera a partir da seed.
@@ -73,6 +81,9 @@ núcleo ao JUCE. Ver [`architecture/overview.md`](./architecture/overview.md).
 | Override | Valor de parâmetro de node definido manualmente; prevalece sobre as macros |
 | Template do MVP | Grafo de topologia fixa (subtrativa + FM simples) |
 | Subsistema | Nome estável (ex.: `dna.harmonic`) que identifica uma sequência do PRNG |
+| Voz | Instância de uma nota tocando o grafo; até 32 |
+| VCA | Envelope ligado a `amp.gain`: multiplica o ganho e define o fim da voz |
+| Grafo tocado | Grafo do estado com os overrides aplicados (`playedGraph()`) |
 
 ## Referências
 

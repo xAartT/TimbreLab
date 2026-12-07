@@ -27,7 +27,11 @@ pasta.
   - [grafo](./specs/grafo.md) — formato, catálogo de nodes, template do MVP,
     validação;
   - [preset e estado](./specs/preset-e-estado.md) — formato JSON, carga,
-    erros e estado salvo pelo DAW.
+    erros e estado salvo pelo DAW;
+  - [motor de áudio](./specs/motor-de-audio.md) — vozes, nodes, modulação,
+    troca de instrumento e tempo real;
+  - [interface](./specs/interface.md) — editor, painel técnico, teclado na
+    tela e overrides pelo processor.
 
 TODO: `guides/build-and-release.md` e `guides/ci-cd.md` quando houver build
 Windows e CI.
