@@ -1,0 +1,9 @@
+# Pipeline de verificação aplicada antes do commit.
+# TODO: formatação — o projeto ainda não tem clang-format configurado.
+pre_commit:
+  - id: build
+    check: cmake --build --preset debug
+  - id: test
+    check: ctest --preset debug
+
+max_fix_iterations: 2

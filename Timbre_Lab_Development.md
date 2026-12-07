@@ -110,6 +110,14 @@ A interface deve apresentar o instrumento de maneira visual e direta,
 sem obrigar o usuário a pensar inicialmente em osciladores, filtros ou
 roteamentos.
 
+### 3.0 Identidade visual
+
+-   Estilo **minimalista**.
+-   Paleta da interface: **preto e dourado**.
+-   Exceção: a visualização espectral mantém sua própria paleta (seção
+    4.1). As camadas de influência sobre o espectro seguem a regra de
+    forma/textura da seção 4.1.
+
 ### 3.1 Áreas principais
 
 #### A. Identidade e geração
@@ -956,6 +964,8 @@ disso.
 -   Desenvolvimento e testes principalmente no **Ubuntu** (Standalone +
     VST3, REAPER, `pluginval`); build Windows posterior.
 -   Licença JUCE: **AGPLv3** por enquanto.
+-   Interface minimalista em **preto e dourado**; o espectro mantém sua
+    paleta própria.
 -   Sobreposição de características: soma ponderada limitada a [0, 1].
 -   Edição manual prevalece sobre a macro até reset.
 -   Volume master exposto ao host como macro.
