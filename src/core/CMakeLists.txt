@@ -1,0 +1,16 @@
+add_library(timbrelab_core STATIC
+    BuildInfo.cpp)
+
+target_include_directories(timbrelab_core PUBLIC include)
+
+target_compile_definitions(timbrelab_core
+    PRIVATE TIMBRELAB_VERSION="${PROJECT_VERSION}")
+
+if(MSVC)
+    target_compile_options(timbrelab_core PRIVATE /W4 /fp:precise)
+else()
+    # Sem -ffast-math: o determinismo da geração depende de ponto flutuante estrito.
+    target_compile_options(timbrelab_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+endif()
+
+set_target_properties(timbrelab_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
