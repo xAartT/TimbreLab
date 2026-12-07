@@ -1,6 +1,6 @@
 # Spec — Contrato de dados do núcleo (MVP)
 
-**Status:** Fase 2 — suíte vermelha, aguardando gate do dev
+**Status:** Fase 3 — suíte verde (22/22), aguardando gate do dev
 **Base:** `Timbre_Lab_Development.md` v0.2, seções 5, 6, 7 e 14
 
 ## Objetivo
@@ -195,7 +195,8 @@ Formato **JSON**, o mesmo conteúdo para arquivo de preset e para
 - Carregar nunca regenera a partir da seed: o grafo salvo é usado.
 
 Estado inicial (plugin recém-instanciado): `mode` = `free`, seed 0, macros
-no default, `dnaBase` todo 0.5, sem locks nem overrides.
+(e `macrosAtGeneration`) no default, `dnaBase` todo 0.5, sem locks nem
+overrides, grafo = template do MVP com os defaults do catálogo de nodes.
 
 ## Critérios de aceite
 
@@ -293,7 +294,13 @@ no default, `dnaBase` todo 0.5, sem locks nem overrides.
 | 16 | Estado inicial do plugin (D7) | dev |
 | 17 | Analisador espectral fora desta spec (spec da Fase 4) | dev |
 | 18 | Free Generation: `c0` = valores atuais das macros (mesma regra da Guided) | dev |
-| 19 | Estado do xoshiro = 4 saídas consecutivas do SplitMix64 (precisão de D4 descoberta na Fase 2) | LLM ⚠ |
+| 19 | Estado do xoshiro = 4 saídas consecutivas do SplitMix64 (precisão de D4 descoberta na Fase 2) | dev |
+| 20 | Grafo do estado inicial = template do MVP com os defaults do catálogo (até existir o Architect) | dev |
+| 21 | Parâmetro de node que não existe no tipo também é `unknownParam` na validação (D5 só citava parâmetros de conexão) — divergência da Fase 3 | LLM ⚠ |
+| 22 | `mode` = `guided` com `family` = `null` é aceito (geração orientada só por características, seção 2.1 da visão) — divergência da Fase 3 | LLM ⚠ |
+| 23 | Lock desconhecido, além de ignorado, gera aviso — divergência da Fase 3 | LLM ⚠ |
+| 24 | `formatVersion` = 0 e `performance.polyphony` < 1 são `invalidValue`; valor de override não é limitado à faixa — divergência da Fase 3 | LLM ⚠ |
+| 25 | Catálogo provisório de nodes do MVP (parâmetros, faixas, defaults, portas `in1`–`in4` do mixer e `phase` do FM) e modulações do template (envAmp→amp.gain 1.0; envFilter→filter.cutoff, envFm→fmCarrier.index, lfo1→filter.cutoff, lfo2→oscA.detune com 0.0) — a refinar com o DSP | LLM ⚠ |
 
 ## CA → teste(s)
 

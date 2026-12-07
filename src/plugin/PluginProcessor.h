@@ -6,7 +6,7 @@
 
 namespace timbrelab
 {
-    /** Fase 0: instrumento mínimo que recebe MIDI e produz silêncio. */
+    /** Instrumento: por enquanto recebe MIDI e produz silêncio; expõe as macros e guarda o estado. */
     class TimbreLabProcessor final : public juce::AudioProcessor
     {
     public:
@@ -43,6 +43,18 @@ namespace timbrelab
         juce::String lastStateError() const;
 
     private:
+        static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+        /** Copia os valores das macros do host para o estado. */
+        void pullMacrosFromParameters();
+
+        /** Aplica os valores de macro do estado aos parâmetros do host. */
+        void pushMacrosToParameters();
+
+        juce::AudioProcessorValueTreeState parameters;
+        core::PresetState state;
+        juce::String lastError;
+
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabProcessor)
     };
 }
