@@ -3,10 +3,15 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 
 #include "timbrelab/core/Preset.h"
+#include "timbrelab/dsp/Engine.h"
+
+#include <array>
+#include <string>
+#include <vector>
 
 namespace timbrelab
 {
-    /** Instrumento: por enquanto recebe MIDI e produz silêncio; expõe as macros e guarda o estado. */
+    /** Instrumento: toca o grafo do estado com polifonia, expõe as macros e guarda o estado. */
     class TimbreLabProcessor final : public juce::AudioProcessor
     {
     public:
@@ -51,6 +56,12 @@ namespace timbrelab
         /** Estado do teclado na tela; notas dele entram no mesmo caminho do MIDI do host. */
         juce::MidiKeyboardState& keyboardState();
 
+        /** Parâmetros do host (as 9 macros). */
+        juce::AudioProcessorValueTreeState& parameterState() { return parameters; }
+
+        /** Grafo tocado: grafo do estado com os overrides aplicados. */
+        core::InstrumentGraph playedGraph() const;
+
     private:
         static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
@@ -60,9 +71,17 @@ namespace timbrelab
         /** Aplica os valores de macro do estado aos parâmetros do host. */
         void pushMacrosToParameters();
 
+        /** Existe no grafo do estado um node com esse parâmetro? */
+        bool hasGraphParameter (const std::string& node, const std::string& param) const;
+
         juce::AudioProcessorValueTreeState parameters;
         core::PresetState state;
         juce::String lastError;
+
+        dsp::Engine engine;
+        juce::MidiKeyboardState keyboard;
+        std::array<dsp::NoteEvent, 1024> events {};
+        std::vector<float> scratch;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabProcessor)
     };

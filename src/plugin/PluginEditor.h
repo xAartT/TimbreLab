@@ -4,11 +4,27 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace timbrelab
 {
+    /** Paleta e estilo do Timbre Lab: fundo preto, destaque dourado, minimalista. */
+    class TimbreLabLookAndFeel final : public juce::LookAndFeel_V4
+    {
+    public:
+        static const juce::Colour black;
+        static const juce::Colour gold;
+        static const juce::Colour goldDim;
+        static const juce::Colour panel;
+
+        TimbreLabLookAndFeel();
+
+        void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height, float sliderPos,
+                               float rotaryStartAngle, float rotaryEndAngle, juce::Slider&) override;
+    };
+
     /** Editor minimalista preto e dourado: master, painel técnico e teclado na tela. */
     class TimbreLabEditor final : public juce::AudioProcessorEditor
     {
@@ -29,8 +45,27 @@ namespace timbrelab
 
         void paint (juce::Graphics&) override;
         void resized() override;
+        bool keyPressed (const juce::KeyPress& key) override;
+        void visibilityChanged() override;
 
     private:
+        class ParamSlider;
+        struct NodeCard;
+        class TechnicalPanel;
+
+        TimbreLabProcessor& processor;
+        TimbreLabLookAndFeel lookAndFeel;
+
+        juce::Label title;
+        juce::Slider master;
+        juce::Label masterLabel;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterAttachment;
+
+        std::unique_ptr<TechnicalPanel> panel;
+        juce::Viewport viewport;
+        juce::MidiKeyboardComponent keyboardComponent;
+        int keyboardOctave = 5;
+
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabEditor)
     };
 }

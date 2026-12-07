@@ -1,6 +1,6 @@
 # Spec — Instrumento básico (motor DSP, MIDI, polifonia, edição e teclado)
 
-**Status:** Fase 2 — suíte vermelha, aguardando gate do dev
+**Status:** Fase 3 — suíte verde (46/46), aguardando gate do dev
 **Base:** `Timbre_Lab_Development.md` (Fase 1 do roadmap; seções 6.4, 7.4,
 8.1), `.agents/docs/` (contrato de dados implementado)
 
@@ -221,7 +221,14 @@ template.
 | 17 | Características ocultas no editor até terem efeito | dev |
 | 18 | Pitch bend, mod wheel, sustain e afins fora desta fase | dev |
 | 19 | Janela do editor 900×600, redimensionável | dev |
-| 20 | CA-6: passa-banda medido com `resonance` 0,5 (com Q 0,5 a atenuação teórica a 250 Hz é ~6,5 dB) — correção descoberta na Fase 2 | LLM ⚠ |
+| 20 | CA-6: passa-banda medido com `resonance` 0,5 (com Q 0,5 a atenuação teórica a 250 Hz é ~6,5 dB) — correção descoberta na Fase 2 | dev |
+| 21 | Fim da voz: quando os envelopes ligados a `amp.gain` (VCA) terminam o release; os demais envelopes não seguram a voz. Sem envelope VCA, a voz faz fade de 5 ms no note off — divergência da Fase 3 | LLM ⚠ |
+| 22 | Retrigger reinicia os envelopes a partir do nível atual e mantém a fase dos osciladores (sem clique) — divergência da Fase 3 | LLM ⚠ |
+| 23 | Note off da nota que aguarda uma voz roubada cancela a nota pendente; com todas as vozes já em roubo, a nota nova substitui a pendente da mais antiga — divergência da Fase 3 | LLM ⚠ |
+| 24 | Saída `BP` do filtro normalizada (pico em 0 dB); LP e HP com pico Q na ressonância — divergência da Fase 3 | LLM ⚠ |
+| 25 | Ruído: gerador por voz (semente pela voz e nota), corte = 200 Hz · (Nyquist/200)^`color` — divergência da Fase 3 | LLM ⚠ |
+| 26 | Editor: `wave`, `octave`, `mode` e `shape` em passos inteiros com nomes (Saw/Square/Tri/Sine, LP/BP/HP); knobs de cutoff e rate com escala não linear; override marcado com "•" e arco dourado pleno — divergência da Fase 3 | LLM ⚠ |
+| 27 | Saída mono: o motor renderiza em estéreo e só o canal esquerdo é usado; bloco maior que o preparado é dividido — divergência da Fase 3 | LLM ⚠ |
 
 ## CA → teste(s)
 
