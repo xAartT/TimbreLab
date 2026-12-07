@@ -17,7 +17,8 @@ calculados.
 ## Fluxo
 
 Característica → (Influence Map) → DNA efetivo → (Architect) → parâmetros do
-grafo → (overrides) → grafo final. O Architect ainda não existe.
+grafo → (overrides) → grafo final. O Architect e a aplicação ao vivo estão
+em [`architect.md`](./architect.md).
 
 ## Macros (`macroCatalog()`)
 

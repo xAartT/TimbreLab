@@ -19,7 +19,7 @@ regras de tempo real.
 |--------|--------|--------|
 | `prepare(taxa, bloco)` | mensagens | Configura a taxa; para todas as vozes |
 | `loadInstrument(grafo, polifonia)` | mensagens | Troca de instrumento: vozes ativas fazem fade-out de 30 ms |
-| `updateParameters(grafo)` | mensagens | Novos valores de parâmetro aplicados às vozes ativas com rampa de 20 ms; topologia diferente é tratada como `loadInstrument` |
+| `updateParameters(grafo)` | mensagens | Novos valores de parâmetro aplicados às vozes ativas com rampa de 20 ms (os `amount` de modulação mudam sem rampa); topologia diferente é tratada como `loadInstrument` |
 | `setMasterDb(dB)` | qualquer | Ganho de saída, rampa de 20 ms |
 | `process(L, R, n, eventos)` | áudio | Renderiza n amostras (qualquer tamanho) aplicando `NoteEvent` no offset de cada um |
 | `activeVoiceCount()` | qualquer | Vozes soando (inclui release e fade) |

@@ -1,6 +1,6 @@
 # Spec — Características ao vivo (Architect + macros)
 
-**Status:** Fase 3 — implementação.
+**Status:** Fase 4 — consolidação (Fase 3 verde, verificação manual ok).
 
 ## Objetivo
 
