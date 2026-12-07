@@ -1,7 +1,16 @@
 add_library(timbrelab_core STATIC
-    BuildInfo.cpp)
+    BuildInfo.cpp
+    Graph.cpp
+    InfluenceMap.cpp
+    Macros.cpp
+    Overrides.cpp
+    Preset.cpp
+    Random.cpp
+    TimbreDna.cpp)
 
 target_include_directories(timbrelab_core PUBLIC include)
+
+target_link_libraries(timbrelab_core PRIVATE nlohmann_json::nlohmann_json)
 
 target_compile_definitions(timbrelab_core
     PRIVATE TIMBRELAB_VERSION="${PROJECT_VERSION}")

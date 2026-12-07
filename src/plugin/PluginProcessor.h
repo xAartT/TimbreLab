@@ -2,9 +2,11 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include "timbrelab/core/Preset.h"
+
 namespace timbrelab
 {
-    /** Fase 0: instrumento mínimo que recebe MIDI e produz silêncio. */
+    /** Instrumento: por enquanto recebe MIDI e produz silêncio; expõe as macros e guarda o estado. */
     class TimbreLabProcessor final : public juce::AudioProcessor
     {
     public:
@@ -34,7 +36,25 @@ namespace timbrelab
         void getStateInformation (juce::MemoryBlock& destData) override;
         void setStateInformation (const void* data, int sizeInBytes) override;
 
+        /** Estado completo atual do instrumento. */
+        const core::PresetState& currentState() const;
+
+        /** Último erro ao restaurar o estado do DAW (vazio se não houve). */
+        juce::String lastStateError() const;
+
     private:
+        static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+        /** Copia os valores das macros do host para o estado. */
+        void pullMacrosFromParameters();
+
+        /** Aplica os valores de macro do estado aos parâmetros do host. */
+        void pushMacrosToParameters();
+
+        juce::AudioProcessorValueTreeState parameters;
+        core::PresetState state;
+        juce::String lastError;
+
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabProcessor)
     };
 }
