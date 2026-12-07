@@ -1,5 +1,7 @@
 #include "PluginEditor.h"
 
+#include <stdexcept>
+
 #include "timbrelab/core/Graph.h"
 
 #include <algorithm>
@@ -324,6 +326,11 @@ namespace timbrelab
     std::vector<TimbreLabEditor::ParameterControl> TimbreLabEditor::parameterControls()
     {
         return panel->controls();
+    }
+
+    void TimbreLabEditor::syncWithProcessor()
+    {
+        throw std::logic_error ("não implementado");
     }
 
     void TimbreLabEditor::paint (juce::Graphics& g)

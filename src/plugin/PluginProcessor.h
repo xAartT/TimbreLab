@@ -62,6 +62,12 @@ namespace timbrelab
         /** Grafo tocado: grafo do estado com os overrides aplicados. */
         core::InstrumentGraph playedGraph() const;
 
+        /**
+         * Aplica ao grafo do estado e ao motor as características mudadas no host desde a última
+         * aplicação (Influence Map + Architect). Thread de mensagens; também chamada por um timer.
+         */
+        void applyMacroChanges();
+
     private:
         static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 

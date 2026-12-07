@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 #include "timbrelab/core/Graph.h"
 #include "timbrelab/core/Macros.h"
@@ -236,6 +237,11 @@ namespace timbrelab
         std::erase_if (state.overrides, [&] (const auto& o) { return o.node == node && o.param == param; });
         engine.updateParameters (playedGraph());
         return true;
+    }
+
+    void TimbreLabProcessor::applyMacroChanges()
+    {
+        throw std::logic_error ("não implementado");
     }
 
     juce::MidiKeyboardState& TimbreLabProcessor::keyboardState()

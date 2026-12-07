@@ -131,4 +131,29 @@ Não se aplica: plugin local, sem usuários nem papéis.
 
 ## Tabela CA → teste(s)
 
-Preenchida na Fase 2.
+| CA | Arquivo | Teste |
+|---|---|---|
+| CA-1 | `tests/core/ArchitectTests.cpp` | Architect escreve no template os valores da tabela de mapeamento e os valores fixos (18 campos × 0; 0,5; 1) |
+| CA-2 | `tests/core/ArchitectTests.cpp` | Architect mantém todo parâmetro dentro da faixa do catálogo e o grafo válido para qualquer DNA |
+| CA-3 | `tests/core/ArchitectTests.cpp` | Architect não muda a topologia do grafo |
+| CA-4 | `tests/core/ArchitectTests.cpp` | Architect ignora node do template ausente e preserva node fora do template |
+| CA-5 | `tests/core/ArchitectTests.cpp` | estado inicial tem o grafo gerado pelo Architect a partir do DNA base 0,5 |
+| CA-6 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Brightness alta aumenta o centróide espectral |
+| CA-7 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Warmth alta diminui o centróide espectral |
+| CA-8 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Metallic alta aumenta a energia fora dos harmônicos |
+| CA-9 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Attack alto atinge o pico do envelope mais cedo |
+| CA-10 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Movement alto aumenta a variação do centróide no tempo |
+| CA-11 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Noise alto aumenta a planicidade espectral |
+| CA-12 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Width alta aumenta a energia lateral do estéreo |
+| CA-13 | `tests/core/dsp/CharacteristicSoundTests.cpp` | Decay alto mantém mais nível na sustentação e no release |
+| CA-14 | `tests/plugin/CharacteristicTests.cpp` | mudar uma característica no host recalcula o grafo do estado pelo Influence Map e pelo Architect |
+| CA-15 | `tests/plugin/CharacteristicTests.cpp` | override prevalece sobre o valor recalculado pela característica |
+| CA-16 | `tests/plugin/CharacteristicTests.cpp` | sem mudança de característica o grafo do estado não muda, nem com mudança só do master |
+| CA-17 | `tests/plugin/CharacteristicTests.cpp` | restaurar o estado mantém o grafo salvo até uma característica mudar |
+| CA-18 | `tests/plugin/CharacteristicTests.cpp` | salvar o estado logo após mudar uma característica no host salva o grafo recalculado |
+| CA-19 | `tests/plugin/CharacteristicTests.cpp` | mover uma característica com nota segurada muda o som sem silenciar a voz |
+| CA-20 | `tests/plugin/EditorTests.cpp` | editor mostra as 8 características em ordem, ligadas aos parâmetros do host |
+| CA-21 | `tests/plugin/EditorTests.cpp` | painel técnico acompanha o grafo recalculado pelas características, exceto com override |
+| CA-22 | `tests/plugin/CharacteristicTests.cpp` | características mudando entre blocos não fazem o processBlock alocar nem mudar o grafo |
+
+O teste existente `editor tem teclado na tela e um controle por parâmetro de node, sem as características` (`tests/plugin/EditorTests.cpp`) perdeu a parte que exigia as características escondidas, porque a decisão 2 a revoga. Foi renomeado para `editor tem teclado na tela e um controle por parâmetro de node`.

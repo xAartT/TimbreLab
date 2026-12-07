@@ -43,6 +43,9 @@ namespace timbrelab
         juce::MidiKeyboardComponent& keyboard();
         std::vector<ParameterControl> parameterControls();
 
+        /** Atualiza os knobs do painel técnico com o grafo do estado (ou o override). */
+        void syncWithProcessor();
+
         void paint (juce::Graphics&) override;
         void resized() override;
         bool keyPressed (const juce::KeyPress& key) override;
