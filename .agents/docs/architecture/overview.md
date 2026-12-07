@@ -61,16 +61,18 @@ host MIDI ─┐
 teclado ───┘        ▲
                     └─ master (APVTS) ─► setMasterDb
 
-mensagens: estado/overrides ─► playedGraph() ─► loadInstrument / updateParameters
+mensagens: características ─► applyMacroChanges ─► Architect ─► estado
+           estado/overrides ─► playedGraph() ─► loadInstrument / updateParameters
 ```
 
 - **Grafo tocado** = `applyOverrides(state.graph, state.overrides)`
   (`playedGraph()`). O construtor e `setStateInformation` chamam
   `loadInstrument`; editar ou remover override chama `updateParameters`.
-- Os valores das macros vivem nos parâmetros do host (APVTS) e são copiados
-  para o estado **só** em `getStateInformation`; fora disso,
-  `currentState().macros` pode estar defasado. Das macros, só `master` age no
-  som.
+- Os valores das macros vivem nos parâmetros do host (APVTS). As
+  características são copiadas para o estado e aplicadas ao grafo por
+  `applyMacroChanges()` (timer de 30 Hz e `getStateInformation`), nunca no
+  `processBlock`; entre duas aplicações `currentState().macros` pode estar
+  defasado. `master` vai direto ao motor a cada bloco.
 - Após restaurar um estado, os valores de macro do estado são enviados aos
   parâmetros do host.
 - `processBlock` não aloca: os eventos MIDI vão para um array fixo de 1024

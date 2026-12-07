@@ -1,9 +1,11 @@
 #pragma once
 
 #include "PluginProcessor.h"
+#include "timbrelab/core/Macros.h"
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
@@ -25,8 +27,9 @@ namespace timbrelab
                                float rotaryStartAngle, float rotaryEndAngle, juce::Slider&) override;
     };
 
-    /** Editor minimalista preto e dourado: master, painel técnico e teclado na tela. */
-    class TimbreLabEditor final : public juce::AudioProcessorEditor
+    /** Editor minimalista preto e dourado: master, características, painel técnico e teclado na tela. */
+    class TimbreLabEditor final : public juce::AudioProcessorEditor,
+                                  private juce::Timer
     {
     public:
         explicit TimbreLabEditor (TimbreLabProcessor& processor);
@@ -43,12 +46,17 @@ namespace timbrelab
         juce::MidiKeyboardComponent& keyboard();
         std::vector<ParameterControl> parameterControls();
 
+        /** Atualiza os knobs do painel técnico com o grafo do estado (ou o override). */
+        void syncWithProcessor();
+
         void paint (juce::Graphics&) override;
         void resized() override;
         bool keyPressed (const juce::KeyPress& key) override;
         void visibilityChanged() override;
 
     private:
+        void timerCallback() override;
+
         class ParamSlider;
         struct NodeCard;
         class TechnicalPanel;
@@ -60,6 +68,10 @@ namespace timbrelab
         juce::Slider master;
         juce::Label masterLabel;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterAttachment;
+
+        std::array<juce::Slider, core::kNumCharacteristics> characteristicKnobs;
+        std::array<juce::Label, core::kNumCharacteristics> characteristicLabels;
+        std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, core::kNumCharacteristics> characteristicAttachments;
 
         std::unique_ptr<TechnicalPanel> panel;
         juce::Viewport viewport;

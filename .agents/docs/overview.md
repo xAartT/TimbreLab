@@ -26,9 +26,10 @@ Influence Map, PRNG, grafo com validação, overrides, preset em JSON) e o
 **motor de áudio** polifônico que executa o grafo. O plugin compila como
 **Standalone** e **VST3** (Linux), toca por MIDI do host ou pelo teclado na
 tela, expõe as 9 macros ao host, salva/restaura o estado completo e tem um
-painel técnico para editar os parâmetros dos nodes. Ainda não há Generator nem
-Architect: as 8 características não alteram o som; o som vem do grafo do
-estado (template do MVP) mais as edições manuais.
+painel técnico para editar os parâmetros dos nodes. As 8 características
+mudam o som ao vivo: movem o DNA pelo Influence Map e o **Architect** traduz o
+DNA em parâmetros do template; edições manuais (overrides) prevalecem. Ainda
+não há Generator: o DNA base é fixo (0,5) e não há geração por seed.
 
 ## Stack resumido
 
@@ -53,6 +54,7 @@ estado e interface. Ver [`architecture/overview.md`](./architecture/overview.md)
 | Parâmetros e DNA | Macros do host, Timbre DNA, Influence Map, overrides     | [`specs/parametros-e-dna.md`](./specs/parametros-e-dna.md) |
 | Determinismo     | PRNG e sequências por subsistema                         | [`specs/determinismo.md`](./specs/determinismo.md) |
 | Grafo            | Formato, catálogo de nodes, template do MVP, validação   | [`specs/grafo.md`](./specs/grafo.md) |
+| Architect        | DNA → parâmetros do template, características ao vivo     | [`specs/architect.md`](./specs/architect.md) |
 | Preset e estado  | JSON do preset, carga, erros, estado salvo pelo DAW      | [`specs/preset-e-estado.md`](./specs/preset-e-estado.md) |
 | Motor de áudio   | Vozes, nodes, modulação, troca de instrumento, tempo real | [`specs/motor-de-audio.md`](./specs/motor-de-audio.md) |
 | Interface        | Editor preto e dourado, painel técnico, teclado na tela  | [`specs/interface.md`](./specs/interface.md) |
@@ -78,6 +80,7 @@ estado e interface. Ver [`architecture/overview.md`](./architecture/overview.md)
 | `macrosAtGeneration` (c0) | Valores das macros no momento da geração; referência das influências |
 | Influence Map | Lista (característica, campo do DNA, peso) |
 | Lock | Dimensão do DNA preservada em regenerações |
+| Architect | Função que traduz o DNA efetivo em valores de parâmetro do template |
 | Override | Valor de parâmetro de node definido manualmente; prevalece sobre as macros |
 | Template do MVP | Grafo de topologia fixa (subtrativa + FM simples) |
 | Subsistema | Nome estável (ex.: `dna.harmonic`) que identifica uma sequência do PRNG |

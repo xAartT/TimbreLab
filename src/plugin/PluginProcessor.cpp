@@ -3,7 +3,9 @@
 
 #include <algorithm>
 
+#include "timbrelab/core/Architect.h"
 #include "timbrelab/core/Graph.h"
+#include "timbrelab/core/InfluenceMap.h"
 #include "timbrelab/core/Macros.h"
 
 namespace timbrelab
@@ -24,7 +26,14 @@ namespace timbrelab
           parameters (*this, nullptr, "TimbreLab", createParameterLayout()),
           state (core::initialState())
     {
+        appliedMacros = state.macros;
         engine.loadInstrument (playedGraph(), state.polyphony);
+        startTimerHz (30);
+    }
+
+    TimbreLabProcessor::~TimbreLabProcessor()
+    {
+        stopTimer();
     }
 
     juce::AudioProcessorValueTreeState::ParameterLayout TimbreLabProcessor::createParameterLayout()
@@ -151,6 +160,7 @@ namespace timbrelab
 
     void TimbreLabProcessor::getStateInformation (juce::MemoryBlock& destData)
     {
+        applyMacroChanges();
         pullMacrosFromParameters();
         const auto json = core::serializePreset (state);
         destData.replaceAll (json.data(), json.size());
@@ -177,6 +187,7 @@ namespace timbrelab
             juce::Logger::writeToLog ("Timbre Lab: " + toJuce (warning));
 
         pushMacrosToParameters();
+        appliedMacros = state.macros;
         engine.loadInstrument (playedGraph(), state.polyphony);
     }
 
@@ -236,6 +247,33 @@ namespace timbrelab
         std::erase_if (state.overrides, [&] (const auto& o) { return o.node == node && o.param == param; });
         engine.updateParameters (playedGraph());
         return true;
+    }
+
+    core::CharacteristicValues TimbreLabProcessor::hostCharacteristics() const
+    {
+        core::CharacteristicValues values {};
+        const auto macros = core::macroCatalog();
+        for (std::size_t i = 0; i < core::kNumCharacteristics; ++i)
+            values[i] = parameters.getRawParameterValue (toJuce (macros[i].id))->load();
+        return values;
+    }
+
+    void TimbreLabProcessor::applyMacroChanges()
+    {
+        const auto values = hostCharacteristics();
+        if (values == appliedMacros)
+            return;
+
+        state.macros = values;
+        const auto dna = core::applyInfluence (state.dnaBase, state.macrosAtGeneration, state.macros, core::defaultInfluenceMap());
+        state.graph = core::applyArchitect (state.graph, dna);
+        appliedMacros = values;
+        engine.updateParameters (playedGraph());
+    }
+
+    void TimbreLabProcessor::timerCallback()
+    {
+        applyMacroChanges();
     }
 
     juce::MidiKeyboardState& TimbreLabProcessor::keyboardState()

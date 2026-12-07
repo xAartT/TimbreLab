@@ -19,10 +19,14 @@ do processor que ele usa para editar o instrumento.
   preto `#000000`, dourado `#D4AF37`, dourado discreto `#5C4C18`). A futura
   visualização espectral é a única exceção à paleta.
 - Janela inicial 900×600, redimensionável (700×450 a 1800×1200).
-- Layout: topo com título e `master`; centro com o painel técnico (rolável);
-  base com o teclado na tela.
-- As 8 características **não aparecem** no editor enquanto não alteram o som;
-  continuam parâmetros do host.
+- Layout: topo com título e `master`; fileira com as 8 características;
+  centro com o painel técnico (rolável); base com o teclado na tela.
+
+## Características
+
+- 8 knobs dourados, na ordem do catálogo, `componentID` = id da macro,
+  ligados aos parâmetros do host (`SliderAttachment`). O efeito no som está em
+  [`architect.md`](./architect.md).
 
 ## Painel técnico
 
@@ -31,6 +35,8 @@ do processor que ele usa para editar o instrumento.
 - Mover um knob grava um **override** (`setParameterOverride`); **duplo
   clique** remove o override e o knob volta ao valor do grafo.
 - Parâmetro com override: rótulo com "•" e arco em dourado pleno.
+- Os knobs acompanham o grafo tocado: `syncWithProcessor()` (timer de 15 Hz)
+  mostra o valor do grafo do estado ou, com override, o do override.
 - `wave`, `octave`, `mode` e `shape` andam em passos inteiros e mostram nomes
   (Saw/Square/Tri/Sine, LP/BP/HP); `cutoff` e `rate` usam escala não linear.
 
@@ -50,7 +56,8 @@ do processor que ele usa para editar o instrumento.
 | `resetParameterOverride(node, param)` | Remove o override e atualiza o motor; `false` se não existe no grafo |
 | `playedGraph()` | Grafo do estado com overrides aplicados |
 | `keyboardState()` | Estado do teclado na tela |
-| `parameterState()` | Parâmetros do host (APVTS), usado pelo knob `master` |
+| `parameterState()` | Parâmetros do host (APVTS), usados pelos knobs `master` e das características |
+| `applyMacroChanges()` | Aplica as características mudadas no host ao grafo e ao motor (ver [`architect.md`](./architect.md)) |
 
 O valor do override não é limitado no estado; o motor limita à faixa.
 

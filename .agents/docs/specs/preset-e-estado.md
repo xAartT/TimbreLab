@@ -81,18 +81,20 @@ Em erro, o estado de destino **não é alterado**. Avisos não impedem a carga.
 
 `mode` = `free`, sem família, seed 0, `generatorVersion` 1, macros e
 `macrosAtGeneration` nos defaults, `dnaBase` todo 0.5, sem locks nem
-overrides, polifonia 16, grafo = template do MVP com os defaults do catálogo.
+overrides, polifonia 16, grafo = `applyArchitect(mvpTemplate(), dnaBase)`.
 
 ## Estado salvo pelo DAW (processor)
 
-- `getStateInformation`: copia os valores das macros do host para o estado e
+- `getStateInformation`: aplica as características pendentes
+  (`applyMacroChanges`), copia os valores das macros do host para o estado e
   grava o JSON.
 - `setStateInformation`: carrega com `mvpNodeCatalog()`. Em erro, o plugin vai
   para o **estado inicial**, guarda a mensagem em `lastStateError()` e registra
   no log — sem diálogo, porque o host pode restaurar estado sem interface.
   Avisos também vão para o log. Em ambos os casos, as macros do estado são
   aplicadas aos parâmetros do host e o grafo tocado é carregado no motor
-  (`loadInstrument`: as vozes ativas fazem fade-out de 30 ms).
+  (`loadInstrument`: as vozes ativas fazem fade-out de 30 ms). O grafo salvo é
+  mantido até alguma característica mudar.
 
 ## Referências
 

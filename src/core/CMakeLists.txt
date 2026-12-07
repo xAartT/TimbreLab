@@ -1,4 +1,5 @@
 add_library(timbrelab_core STATIC
+    Architect.cpp
     BuildInfo.cpp
     Graph.cpp
     InfluenceMap.cpp

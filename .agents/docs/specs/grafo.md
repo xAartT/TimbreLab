@@ -45,7 +45,9 @@ faz no som está em [`motor-de-audio.md`](./motor-de-audio.md).
 
 ## Template do MVP (`mvpTemplate()`)
 
-IDs de node fixos; parâmetros com os defaults do catálogo.
+IDs de node fixos; parâmetros com os defaults do catálogo. O estado do
+instrumento usa o template com os valores do Architect
+([`architect.md`](./architect.md)).
 
 - Áudio: `oscA`, `oscB`, `fmCarrier`, `noise` → `mixer` (`in1`–`in4`) →
   `filter` → `amp` → `output`; `fmMod` → `fmCarrier` (porta `phase`).

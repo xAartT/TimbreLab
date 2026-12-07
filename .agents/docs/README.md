@@ -26,6 +26,8 @@ pasta.
     subsistema;
   - [grafo](./specs/grafo.md) — formato, catálogo de nodes, template do MVP,
     validação;
+  - [architect](./specs/architect.md) — DNA → parâmetros do template e
+    características ao vivo;
   - [preset e estado](./specs/preset-e-estado.md) — formato JSON, carga,
     erros e estado salvo pelo DAW;
   - [motor de áudio](./specs/motor-de-audio.md) — vozes, nodes, modulação,
