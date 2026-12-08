@@ -1,6 +1,6 @@
 # Spec — Famílias (Pad, Lead, Bass, Textures)
 
-**Status:** Fase 3 — implementação.
+**Status:** Fase 3 — implementação verde, aguardando verificação manual.
 
 ## Objetivo
 
