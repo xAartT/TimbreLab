@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 #include "timbrelab/core/Architect.h"
 #include "timbrelab/core/Graph.h"
@@ -269,6 +270,21 @@ namespace timbrelab
         state.graph = core::applyArchitect (state.graph, dna);
         appliedMacros = values;
         engine.updateParameters (playedGraph());
+    }
+
+    void TimbreLabProcessor::generate (std::uint64_t, core::GenerationMode)
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode)
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    void TimbreLabProcessor::setLock (core::Dimension, bool)
+    {
+        throw std::logic_error ("não implementado");
     }
 
     void TimbreLabProcessor::timerCallback()

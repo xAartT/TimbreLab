@@ -120,4 +120,23 @@ Não se aplica: plugin local, sem usuários nem papéis.
 
 ## Tabela CA → teste(s)
 
-Preenchida na Fase 2.
+| CA | Arquivo | Teste |
+|---|---|---|
+| CA-1 | `tests/core/GenerationTests.cpp` | geração Free reproduz os valores de referência do DNA |
+| CA-2 | `tests/core/GenerationTests.cpp` | geração Guided reproduz os valores de referência do DNA |
+| CA-3 | `tests/core/GenerationTests.cpp` | geração Guided fica a até 0,15 do alvo das características, dentro de [0, 1] |
+| CA-4 | `tests/core/GenerationTests.cpp` | seeds diferentes geram DNAs diferentes |
+| CA-5 | `tests/core/GenerationTests.cpp` | geração Free ignora as características |
+| CA-6 | `tests/core/GenerationTests.cpp` | dimensões travadas mantêm o DNA anterior sem alterar o sorteio das demais |
+| CA-7 | `tests/core/GenerationTests.cpp` | applyGeneration monta o estado do instrumento gerado |
+| CA-8 | `tests/core/GenerationTests.cpp` | seeds diferentes soam diferentes no render |
+| CA-9 | `tests/plugin/GenerationTests.cpp` | gerar com seed e modo aplica a geração ao estado com as características do host |
+| CA-10 | `tests/plugin/GenerationTests.cpp` | gerar com nota segurada troca o instrumento com fade |
+| CA-11 | `tests/plugin/GenerationTests.cpp` | gerar com seed nova usa seeds diferentes e devolve a seed do estado |
+| CA-12 | `tests/plugin/GenerationTests.cpp` | locks ficam no estado, não mudam o som, sobrevivem ao estado salvo e valem na próxima geração |
+| CA-13 | `tests/plugin/EditorTests.cpp` | editor tem seletor de modo, campo de seed e botão Gerar ligados ao estado |
+| CA-14 | `tests/plugin/EditorTests.cpp` | seed digitada válida gera com ela e inválida é ignorada |
+| CA-15 | `tests/plugin/EditorTests.cpp` | editor tem um botão de lock por dimensão, em ordem, ligado ao estado |
+| CA-16 | `tests/plugin/EditorTests.cpp` | depois de Gerar o painel técnico mostra o grafo novo e as características ficam iguais |
+
+Valores de referência do CA-1 e do CA-2: implementação independente em Python (SplitMix64, xoshiro256**, FNV-1a e Influence Map padrão), conferida contra os valores de referência do PRNG em `tests/core/RandomTests.cpp`.
