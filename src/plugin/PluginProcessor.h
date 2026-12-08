@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -76,6 +77,12 @@ namespace timbrelab
 
         /** Gera com uma seed nova, de fonte não determinística; devolve a seed usada. */
         std::uint64_t generateWithNewSeed (core::GenerationMode mode);
+
+        /** Como generate, com família (usada só em Guided; em Free o estado fica sem família). */
+        void generate (std::uint64_t seed, core::GenerationMode mode, std::optional<core::Family> family);
+
+        /** Como generateWithNewSeed, com família. */
+        std::uint64_t generateWithNewSeed (core::GenerationMode mode, std::optional<core::Family> family);
 
         /** Trava ou destrava uma dimensão do DNA para as próximas gerações. */
         void setLock (core::Dimension dimension, bool locked);

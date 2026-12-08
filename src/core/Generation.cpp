@@ -4,6 +4,8 @@
 #include "timbrelab/core/InfluenceMap.h"
 #include "timbrelab/core/Random.h"
 
+#include "NotImplemented.h"
+
 #include <algorithm>
 #include <string>
 
@@ -13,6 +15,22 @@ namespace timbrelab::core
     {
         constexpr float kGuidedSpread = 0.3f; // faixa total: alvo ± 0,15
         constexpr std::uint32_t kGeneratorVersion = 1;
+    }
+
+    std::span<const FieldRange> familyRanges (Family)
+    {
+        notImplemented();
+    }
+
+    TimbreDna generateDna (std::uint64_t, GenerationMode, std::optional<Family>,
+                           const CharacteristicValues&, const std::set<Dimension>&, const TimbreDna&)
+    {
+        notImplemented();
+    }
+
+    PresetState applyGeneration (const PresetState&, std::uint64_t, GenerationMode, std::optional<Family>)
+    {
+        notImplemented();
     }
 
     TimbreDna generateDna (std::uint64_t seed, GenerationMode mode, const CharacteristicValues& macros,

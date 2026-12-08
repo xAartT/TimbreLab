@@ -133,4 +133,21 @@ Não se aplica: plugin local, sem usuários nem papéis.
 
 ## Tabela CA → teste(s)
 
-Preenchida na Fase 2.
+| CA | Arquivo | Teste |
+|---|---|---|
+| CA-1 | `tests/core/FamilyTests.cpp` | tabela de faixas das famílias é válida e igual à da spec |
+| CA-2 | `tests/core/FamilyTests.cpp` | Guided com família fica dentro da faixa e perto do centro dado pelas características |
+| CA-3 | `tests/core/FamilyTests.cpp` | Guided com família reproduz os valores de referência do DNA |
+| CA-4 | `tests/core/FamilyTests.cpp` | Guided sem família gera o mesmo DNA que antes das famílias (+ `tests/core/GenerationTests.cpp`: geração Guided reproduz os valores de referência do DNA) |
+| CA-5 | `tests/core/FamilyTests.cpp` | Free ignora a família e o estado gerado fica sem família |
+| CA-6 | `tests/core/FamilyTests.cpp` | lock prevalece sobre a faixa da família |
+| CA-7 | `tests/core/FamilyTests.cpp` | applyGeneration em Guided com família grava a família e monta o resto do estado |
+| CA-8 | `tests/core/dsp/FamilySoundTests.cpp` | Pad tem ataque mais lento que Lead e Bass |
+| CA-9 | `tests/core/dsp/FamilySoundTests.cpp` | Pad tem release mais longo que Bass |
+| CA-10 | `tests/core/dsp/FamilySoundTests.cpp` | Bass é mais escuro que Lead |
+| CA-11 | `tests/core/dsp/FamilySoundTests.cpp` | Textures é mais ruidoso que Lead |
+| CA-12 | `tests/core/dsp/FamilySoundTests.cpp` | Pad é mais largo que Bass |
+| CA-13 | `tests/plugin/GenerationTests.cpp` | gerar em Guided com família grava a família, que sobrevive ao estado salvo; em Free fica sem família |
+| CA-14 | `tests/plugin/GenerationTests.cpp` | gerar com seed nova em Guided com família grava a família |
+| CA-15 | `tests/plugin/EditorTests.cpp` | seletor de família põe o modo em Guided e Free limpa a família, sem gerar |
+| CA-16 | `tests/plugin/EditorTests.cpp` | gerar usa a família selecionada e o editor mostra a família do estado restaurado |

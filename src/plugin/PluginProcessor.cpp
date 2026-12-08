@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 #include "timbrelab/core/Architect.h"
 #include "timbrelab/core/Generation.h"
@@ -285,6 +286,16 @@ namespace timbrelab
         const auto seed = static_cast<std::uint64_t> (juce::Random::getSystemRandom().nextInt64());
         generate (seed, mode);
         return seed;
+    }
+
+    void TimbreLabProcessor::generate (std::uint64_t, core::GenerationMode, std::optional<core::Family>)
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode, std::optional<core::Family>)
+    {
+        throw std::logic_error ("não implementado");
     }
 
     void TimbreLabProcessor::setLock (core::Dimension dimension, bool locked)
