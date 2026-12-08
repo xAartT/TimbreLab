@@ -274,16 +274,26 @@ namespace timbrelab
 
     void TimbreLabProcessor::generate (std::uint64_t seed, core::GenerationMode mode)
     {
-        state.macros = hostCharacteristics();
-        state = core::applyGeneration (state, seed, mode);
-        appliedMacros = state.macros;
-        engine.loadInstrument (playedGraph(), state.polyphony);
+        generate (seed, mode, std::nullopt);
     }
 
     std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode mode)
     {
+        return generateWithNewSeed (mode, std::nullopt);
+    }
+
+    void TimbreLabProcessor::generate (std::uint64_t seed, core::GenerationMode mode, std::optional<core::Family> family)
+    {
+        state.macros = hostCharacteristics();
+        state = core::applyGeneration (state, seed, mode, family);
+        appliedMacros = state.macros;
+        engine.loadInstrument (playedGraph(), state.polyphony);
+    }
+
+    std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode mode, std::optional<core::Family> family)
+    {
         const auto seed = static_cast<std::uint64_t> (juce::Random::getSystemRandom().nextInt64());
-        generate (seed, mode);
+        generate (seed, mode, family);
         return seed;
     }
 

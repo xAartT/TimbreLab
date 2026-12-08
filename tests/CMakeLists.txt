@@ -12,6 +12,7 @@ add_executable(timbrelab_tests
     core/PresetTests.cpp
     core/ArchitectTests.cpp
     core/GenerationTests.cpp
+    core/FamilyTests.cpp
     core/dsp/OscillatorTests.cpp
     core/dsp/SourceTests.cpp
     core/dsp/FilterEnvelopeTests.cpp
@@ -20,6 +21,7 @@ add_executable(timbrelab_tests
     core/dsp/InstrumentChangeTests.cpp
     core/dsp/RealtimeTests.cpp
     core/dsp/CharacteristicSoundTests.cpp
+    core/dsp/FamilySoundTests.cpp
     support/AllocationCounter.cpp)
 
 target_include_directories(timbrelab_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

@@ -377,7 +377,23 @@ namespace timbrelab
         modeSelector.setComponentID ("mode");
         modeSelector.addItem ("Free", 1);
         modeSelector.addItem ("Guided", 2);
+        modeSelector.onChange = [this] {
+            if (selectedMode() == core::GenerationMode::free)
+                familySelector.setSelectedId (1, juce::dontSendNotification);
+        };
         addAndMakeVisible (modeSelector);
+
+        familySelector.setComponentID ("family");
+        familySelector.addItem (juce::String::fromUTF8 ("\xe2\x80\x94"), 1);
+        familySelector.addItem ("Pad", 2);
+        familySelector.addItem ("Lead", 3);
+        familySelector.addItem ("Bass", 4);
+        familySelector.addItem ("Textures", 5);
+        familySelector.onChange = [this] {
+            if (selectedFamily().has_value())
+                modeSelector.setSelectedId (2, juce::dontSendNotification);
+        };
+        addAndMakeVisible (familySelector);
 
         seedField.setComponentID ("seed");
         seedField.setJustification (juce::Justification::centred);
@@ -389,7 +405,7 @@ namespace timbrelab
         generateButton.setComponentID ("generate");
         generateButton.setButtonText ("Gerar");
         generateButton.onClick = [this] {
-            processor.generateWithNewSeed (selectedMode());
+            processor.generateWithNewSeed (selectedMode(), selectedFamily());
             afterGeneration();
         };
         addAndMakeVisible (generateButton);
@@ -453,6 +469,14 @@ namespace timbrelab
         return modeSelector.getSelectedId() == 2 ? core::GenerationMode::guided : core::GenerationMode::free;
     }
 
+    std::optional<core::Family> TimbreLabEditor::selectedFamily() const
+    {
+        const int id = familySelector.getSelectedId();
+        if (id < 2)
+            return std::nullopt;
+        return static_cast<core::Family> (id - 2);
+    }
+
     void TimbreLabEditor::syncGeneration()
     {
         const auto& state = processor.currentState();
@@ -461,6 +485,7 @@ namespace timbrelab
         if (shownSeed != state.seed || shownMode != state.mode)
         {
             modeSelector.setSelectedId (state.mode == core::GenerationMode::guided ? 2 : 1, juce::dontSendNotification);
+            familySelector.setSelectedId (state.family.has_value() ? static_cast<int> (*state.family) + 2 : 1, juce::dontSendNotification);
             shownSeed = state.seed;
             shownMode = state.mode;
         }
@@ -473,7 +498,7 @@ namespace timbrelab
         const auto seed = seedFromText (seedField.getText());
         if (seed.has_value() && *seed != processor.currentState().seed)
         {
-            processor.generate (*seed, selectedMode());
+            processor.generate (*seed, selectedMode(), selectedFamily());
             afterGeneration();
         }
         seedField.setText (seedToText (processor.currentState().seed), juce::dontSendNotification);
@@ -485,6 +510,8 @@ namespace timbrelab
         seedField.setText (seedToText (processor.currentState().seed), juce::dontSendNotification);
         shownSeed = processor.currentState().seed;
         shownMode = processor.currentState().mode;
+        familySelector.setSelectedId (processor.currentState().family.has_value() ? static_cast<int> (*processor.currentState().family) + 2 : 1,
+                                      juce::dontSendNotification);
     }
 
     void TimbreLabEditor::timerCallback()
@@ -505,10 +532,12 @@ namespace timbrelab
         auto area = getLocalBounds();
 
         auto top = area.removeFromTop (48).reduced (16, 10);
-        title.setBounds (top.removeFromLeft (110));
-        modeSelector.setBounds (top.removeFromLeft (92));
+        title.setBounds (top.removeFromLeft (100));
+        modeSelector.setBounds (top.removeFromLeft (88));
+        top.removeFromLeft (6);
+        familySelector.setBounds (top.removeFromLeft (96));
         top.removeFromLeft (8);
-        seedField.setBounds (top.removeFromLeft (150));
+        seedField.setBounds (top.removeFromLeft (140));
         top.removeFromLeft (8);
         generateButton.setBounds (top.removeFromLeft (70));
         top.removeFromLeft (8);

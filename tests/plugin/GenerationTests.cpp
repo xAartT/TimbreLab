@@ -148,3 +148,35 @@ TEST_CASE ("locks ficam no estado, não mudam o som, sobrevivem ao estado salvo 
     CHECK (sameFieldsIn (Dimension::noise, restored.currentState().dnaBase, dnaBefore));
     CHECK_FALSE (sameFieldsIn (Dimension::harmonic, restored.currentState().dnaBase, dnaBefore));
 }
+
+TEST_CASE ("gerar em Guided com família grava a família, que sobrevive ao estado salvo; em Free fica sem família")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+    TimbreLabProcessor p;
+    setHost (p, "warmth", 0.7f);
+    auto before = p.currentState();
+    before.macros[core::index (core::Characteristic::warmth)] = 0.7f;
+
+    p.generate (77, GenerationMode::guided, core::Family::textures);
+    CHECK (p.currentState() == core::applyGeneration (before, 77, GenerationMode::guided, core::Family::textures));
+    CHECK (p.currentState().family == core::Family::textures);
+
+    juce::MemoryBlock saved;
+    p.getStateInformation (saved);
+    TimbreLabProcessor restored;
+    restored.setStateInformation (saved.getData(), static_cast<int> (saved.getSize()));
+    CHECK (restored.currentState().family == core::Family::textures);
+
+    p.generate (78, GenerationMode::free, core::Family::pad);
+    CHECK_FALSE (p.currentState().family.has_value());
+}
+
+TEST_CASE ("gerar com seed nova em Guided com família grava a família")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+    TimbreLabProcessor p;
+    const auto seed = p.generateWithNewSeed (GenerationMode::guided, core::Family::lead);
+    CHECK (p.currentState().seed == seed);
+    CHECK (p.currentState().family == core::Family::lead);
+    CHECK (p.currentState().mode == GenerationMode::guided);
+}

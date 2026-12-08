@@ -8,6 +8,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,7 @@ namespace timbrelab
         void timerCallback() override;
 
         core::GenerationMode selectedMode() const;
+        std::optional<core::Family> selectedFamily() const;
 
         /** Seletor, campo de seed e locks passam a mostrar o estado. */
         void syncGeneration();
@@ -81,6 +83,7 @@ namespace timbrelab
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterAttachment;
 
         juce::ComboBox modeSelector;
+        juce::ComboBox familySelector;
         juce::TextEditor seedField;
         juce::TextButton generateButton;
         std::array<juce::TextButton, core::kNumDimensions> lockButtons;

@@ -292,3 +292,54 @@ TEST_CASE ("depois de Gerar o painel técnico mostra o grafo novo e as caracter�
     for (std::size_t i = 0; i < core::kNumCharacteristics; ++i)
         CHECK (findSlider (editor, juce::String (std::string (macros[i].id)))->getValue() == characteristics[i]);
 }
+
+TEST_CASE ("seletor de família põe o modo em Guided e Free limpa a família, sem gerar")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+    TimbreLabProcessor processor;
+    TimbreLabEditor editor (processor);
+
+    auto* family = findComponent<juce::ComboBox> (editor, "family");
+    auto* mode = findComponent<juce::ComboBox> (editor, "mode");
+    REQUIRE (family != nullptr);
+    REQUIRE (mode != nullptr);
+
+    juce::StringArray items;
+    for (int i = 0; i < family->getNumItems(); ++i)
+        items.add (family->getItemText (i));
+    CHECK (items == juce::StringArray { juce::String::fromUTF8 ("—"), "Pad", "Lead", "Bass", "Textures" });
+    CHECK (family->getText() == "—");
+
+    const auto before = processor.currentState();
+    family->setText ("Bass", juce::sendNotificationSync);
+    CHECK (mode->getText() == "Guided");
+    mode->setText ("Free", juce::sendNotificationSync);
+    CHECK (family->getText() == "—");
+    CHECK (processor.currentState() == before);
+}
+
+TEST_CASE ("gerar usa a família selecionada e o editor mostra a família do estado restaurado")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+    TimbreLabProcessor processor;
+    {
+        TimbreLabEditor editor (processor);
+        auto* family = findComponent<juce::ComboBox> (editor, "family");
+        auto* generate = findComponent<juce::Button> (editor, "generate");
+        REQUIRE (family != nullptr);
+        REQUIRE (generate != nullptr);
+
+        family->setText ("Pad", juce::sendNotificationSync);
+        generate->onClick();
+        CHECK (processor.currentState().family == core::Family::pad);
+        CHECK (processor.currentState().mode == core::GenerationMode::guided);
+    }
+
+    juce::MemoryBlock saved;
+    processor.getStateInformation (saved);
+    TimbreLabProcessor restored;
+    restored.setStateInformation (saved.getData(), static_cast<int> (saved.getSize()));
+    TimbreLabEditor editor (restored);
+    CHECK (findComponent<juce::ComboBox> (editor, "family")->getText() == "Pad");
+    CHECK (findComponent<juce::ComboBox> (editor, "mode")->getText() == "Guided");
+}
