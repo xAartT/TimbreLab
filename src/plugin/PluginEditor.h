@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PluginProcessor.h"
+#include "timbrelab/dsp/Spectrum.h"
 #include "timbrelab/core/Macros.h"
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -48,6 +49,15 @@ namespace timbrelab
         juce::MidiKeyboardComponent& keyboard();
         std::vector<ParameterControl> parameterControls();
 
+        /** Passo de 30 Hz do espectro: retira as amostras, analisa, suaviza e acrescenta uma coluna ao espectrograma. */
+        void refreshSpectrum();
+
+        /** Curva exibida (dB por bin de exibição). */
+        const dsp::SpectrumLevels& spectrumLevels() const;
+
+        /** Histórico do espectrograma. */
+        const dsp::SpectrogramHistory& spectrogram() const;
+
         /** Atualiza os knobs do painel técnico com o grafo do estado (ou o override). */
         void syncWithProcessor();
 
@@ -76,6 +86,9 @@ namespace timbrelab
 
         TimbreLabProcessor& processor;
         TimbreLabLookAndFeel lookAndFeel;
+
+        dsp::SpectrumSmoother spectrumSmoother;
+        dsp::SpectrogramHistory spectrogramHistory;
 
         juce::Label title;
         juce::Slider master;

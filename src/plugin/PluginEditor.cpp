@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <stdexcept>
 
 namespace timbrelab
 {
@@ -456,6 +457,21 @@ namespace timbrelab
     std::vector<TimbreLabEditor::ParameterControl> TimbreLabEditor::parameterControls()
     {
         return panel->controls();
+    }
+
+    void TimbreLabEditor::refreshSpectrum()
+    {
+        throw std::logic_error ("não implementado");
+    }
+
+    const dsp::SpectrumLevels& TimbreLabEditor::spectrumLevels() const
+    {
+        return spectrumSmoother.values();
+    }
+
+    const dsp::SpectrogramHistory& TimbreLabEditor::spectrogram() const
+    {
+        return spectrogramHistory;
     }
 
     void TimbreLabEditor::syncWithProcessor()

@@ -10,7 +10,8 @@ add_library(timbrelab_core STATIC
     Random.cpp
     TimbreDna.cpp
     dsp/Engine.cpp
-    dsp/Modulation.cpp)
+    dsp/Modulation.cpp
+    dsp/Spectrum.cpp)
 
 target_include_directories(timbrelab_core PUBLIC include)
 

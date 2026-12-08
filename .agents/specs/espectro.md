@@ -128,4 +128,20 @@ Não se aplica: plugin local, sem usuários nem papéis.
 
 ## Tabela CA → teste(s)
 
-Preenchida na Fase 2.
+| CA | Arquivo | Teste |
+|---|---|---|
+| CA-1 | `tests/core/dsp/SpectrumTests.cpp` | bins de exibição são 256 frequências geométricas de 20 Hz a 20 kHz |
+| CA-2 | `tests/core/dsp/SpectrumTests.cpp` | senoide de 1 kHz lê o nível certo no bin de 1 kHz |
+| CA-3 | `tests/core/dsp/SpectrumTests.cpp` | senoide de 1 kHz não vaza para bins a mais de uma oitava |
+| CA-4 | `tests/core/dsp/SpectrumTests.cpp` | dois tons aparecem como máximos locais com o nível de cada um |
+| CA-5 | `tests/core/dsp/SpectrumTests.cpp` | silêncio lê o piso e nenhum valor sai da faixa de exibição |
+| CA-6 | `tests/core/dsp/SpectrumTests.cpp` | suavização sobe na hora e cai no máximo 60 dB por segundo |
+| CA-7 | `tests/core/dsp/SpectrumTests.cpp` | FIFO de amostras preserva a ordem entre threads, descarta o excedente e não aloca |
+| CA-8 | `tests/core/dsp/SpectrumTests.cpp` | espectrograma guarda as últimas 120 colunas em ordem |
+| CA-9 | `tests/core/dsp/SpectrumTests.cpp` | paleta espectral usa as cores das âncoras e interpola entre elas |
+| CA-10 | `tests/plugin/SpectrumTests.cpp` | processBlock envia o meio da saída estéreo, ou o canal mono, para a análise |
+| CA-11 | `tests/plugin/SpectrumTests.cpp` | com a FIFO da análise cheia o processBlock não aloca e o áudio não muda |
+| CA-12 | `tests/plugin/SpectrumTests.cpp` | editor mostra o espectro no centro e o botão Técnico alterna com o painel técnico |
+| CA-13 | `tests/plugin/SpectrumTests.cpp` | espectro ao vivo mostra o pico na frequência da nota |
+| CA-14 | `tests/plugin/SpectrumTests.cpp` | cada atualização do espectro acrescenta ao espectrograma a curva exibida, até 120 colunas |
+| CA-15 | `tests/plugin/SpectrumTests.cpp` | sem áudio novo o espectro cai até o piso respeitando 60 dB por segundo |

@@ -4,6 +4,7 @@
 
 #include "timbrelab/core/Preset.h"
 #include "timbrelab/dsp/Engine.h"
+#include "timbrelab/dsp/Spectrum.h"
 
 #include <array>
 #include <cstdint>
@@ -84,6 +85,12 @@ namespace timbrelab
         /** Como generateWithNewSeed, com família. */
         std::uint64_t generateWithNewSeed (core::GenerationMode mode, std::optional<core::Family> family);
 
+        /** FIFO com o meio (L + R)/2 da saída, depois do master, para a análise espectral. */
+        dsp::SampleFifo& analysisSamples() { return analysisFifo; }
+
+        /** Taxa usada na análise: a de prepareToPlay, ou 48 kHz antes dele. */
+        double analysisSampleRate() const;
+
         /** Trava ou destrava uma dimensão do DNA para as próximas gerações. */
         void setLock (core::Dimension dimension, bool locked);
 
@@ -113,6 +120,7 @@ namespace timbrelab
         juce::MidiKeyboardState keyboard;
         std::array<dsp::NoteEvent, 1024> events {};
         std::vector<float> scratch;
+        dsp::SampleFifo analysisFifo { 32768 };
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabProcessor)
     };
