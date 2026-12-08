@@ -307,7 +307,7 @@ TEST_CASE ("seletor de família põe o modo em Guided e Free limpa a família, s
     juce::StringArray items;
     for (int i = 0; i < family->getNumItems(); ++i)
         items.add (family->getItemText (i));
-    CHECK (items == juce::StringArray { "—", "Pad", "Lead", "Bass", "Textures" });
+    CHECK (items == juce::StringArray { juce::String::fromUTF8 ("—"), "Pad", "Lead", "Bass", "Textures" });
     CHECK (family->getText() == "—");
 
     const auto before = processor.currentState();

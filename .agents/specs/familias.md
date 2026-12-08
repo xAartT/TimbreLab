@@ -1,6 +1,6 @@
 # Spec — Famílias (Pad, Lead, Bass, Textures)
 
-**Status:** Fase 2 — testes (spec aprovada pelo dev).
+**Status:** Fase 3 — implementação.
 
 ## Objetivo
 
@@ -130,6 +130,7 @@ Não se aplica: plugin local, sem usuários nem papéis.
 | 7 | Free com família no processor: família ignorada, `family = null`, sem erro | dev |
 | 8 | Critérios de som por medianas de 20 seeds com as macros neutras (CA-8 a CA-12) | dev |
 | 9 | Item "sem família" exibido como `—` | dev |
+| 10 | Teste do CA-15: o item `—` esperado passa a ser montado com `juce::String::fromUTF8`. Divergência da Fase 3: o literal em UTF-8 virava `â` ao montar o `juce::String`. Critério e implementação sem mudança | dev |
 
 ## Tabela CA → teste(s)
 
