@@ -6,6 +6,7 @@
 #include "timbrelab/dsp/Engine.h"
 
 #include <array>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,15 @@ namespace timbrelab
          * aplicação (Influence Map + Architect). Thread de mensagens; também chamada por um timer.
          */
         void applyMacroChanges();
+
+        /** Gera um instrumento com a seed e o modo dados (características lidas do host) e o carrega com fade. */
+        void generate (std::uint64_t seed, core::GenerationMode mode);
+
+        /** Gera com uma seed nova, de fonte não determinística; devolve a seed usada. */
+        std::uint64_t generateWithNewSeed (core::GenerationMode mode);
+
+        /** Trava ou destrava uma dimensão do DNA para as próximas gerações. */
+        void setLock (core::Dimension dimension, bool locked);
 
     private:
         static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();

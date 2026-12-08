@@ -79,7 +79,7 @@ Em erro, o estado de destino **não é alterado**. Avisos não impedem a carga.
 
 ## Estado inicial (`initialState()`)
 
-`mode` = `free`, sem família, seed 0, `generatorVersion` 1, macros e
+Não é uma geração: `mode` = `free`, sem família, seed 0, `generatorVersion` 1, macros e
 `macrosAtGeneration` nos defaults, `dnaBase` todo 0.5, sem locks nem
 overrides, polifonia 16, grafo = `applyArchitect(mvpTemplate(), dnaBase)`.
 

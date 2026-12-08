@@ -11,6 +11,7 @@ add_executable(timbrelab_tests
     core/OverrideTests.cpp
     core/PresetTests.cpp
     core/ArchitectTests.cpp
+    core/GenerationTests.cpp
     core/dsp/OscillatorTests.cpp
     core/dsp/SourceTests.cpp
     core/dsp/FilterEnvelopeTests.cpp
@@ -38,6 +39,7 @@ if(TIMBRELAB_BUILD_PLUGIN)
         plugin/ProcessorAudioTests.cpp
         plugin/EditorTests.cpp
         plugin/CharacteristicTests.cpp
+        plugin/GenerationTests.cpp
         support/AllocationCounter.cpp)
 
     target_include_directories(timbrelab_plugin_tests
@@ -56,7 +58,7 @@ if(TIMBRELAB_BUILD_PLUGIN)
     # Comparação exata de float é intencional nos testes (ida e volta exata).
     # As flags do JUCE entram depois das do alvo; a opção por arquivo vem por último.
     if(NOT MSVC)
-        set_source_files_properties(plugin/PluginStateTests.cpp plugin/ProcessorAudioTests.cpp plugin/EditorTests.cpp plugin/CharacteristicTests.cpp
+        set_source_files_properties(plugin/PluginStateTests.cpp plugin/ProcessorAudioTests.cpp plugin/EditorTests.cpp plugin/CharacteristicTests.cpp plugin/GenerationTests.cpp
             PROPERTIES COMPILE_OPTIONS -Wno-float-equal)
     endif()
 

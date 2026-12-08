@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "timbrelab/core/Architect.h"
+#include "timbrelab/core/Generation.h"
 #include "timbrelab/core/Graph.h"
 #include "timbrelab/core/InfluenceMap.h"
 #include "timbrelab/core/Macros.h"
@@ -269,6 +270,29 @@ namespace timbrelab
         state.graph = core::applyArchitect (state.graph, dna);
         appliedMacros = values;
         engine.updateParameters (playedGraph());
+    }
+
+    void TimbreLabProcessor::generate (std::uint64_t seed, core::GenerationMode mode)
+    {
+        state.macros = hostCharacteristics();
+        state = core::applyGeneration (state, seed, mode);
+        appliedMacros = state.macros;
+        engine.loadInstrument (playedGraph(), state.polyphony);
+    }
+
+    std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode mode)
+    {
+        const auto seed = static_cast<std::uint64_t> (juce::Random::getSystemRandom().nextInt64());
+        generate (seed, mode);
+        return seed;
+    }
+
+    void TimbreLabProcessor::setLock (core::Dimension dimension, bool locked)
+    {
+        if (locked)
+            state.locks.insert (dimension);
+        else
+            state.locks.erase (dimension);
     }
 
     void TimbreLabProcessor::timerCallback()

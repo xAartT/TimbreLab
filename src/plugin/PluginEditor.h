@@ -6,6 +6,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 
 #include <array>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -27,7 +28,7 @@ namespace timbrelab
                                float rotaryStartAngle, float rotaryEndAngle, juce::Slider&) override;
     };
 
-    /** Editor minimalista preto e dourado: master, características, painel técnico e teclado na tela. */
+    /** Editor minimalista preto e dourado: geração, master, características, locks, painel técnico e teclado na tela. */
     class TimbreLabEditor final : public juce::AudioProcessorEditor,
                                   private juce::Timer
     {
@@ -57,6 +58,16 @@ namespace timbrelab
     private:
         void timerCallback() override;
 
+        core::GenerationMode selectedMode() const;
+
+        /** Seletor, campo de seed e locks passam a mostrar o estado. */
+        void syncGeneration();
+
+        /** Gera com a seed digitada se válida e diferente da atual; o campo volta a mostrar a seed do estado. */
+        void commitSeedField();
+
+        void afterGeneration();
+
         class ParamSlider;
         struct NodeCard;
         class TechnicalPanel;
@@ -68,6 +79,13 @@ namespace timbrelab
         juce::Slider master;
         juce::Label masterLabel;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterAttachment;
+
+        juce::ComboBox modeSelector;
+        juce::TextEditor seedField;
+        juce::TextButton generateButton;
+        std::array<juce::TextButton, core::kNumDimensions> lockButtons;
+        std::uint64_t shownSeed = ~std::uint64_t {};
+        core::GenerationMode shownMode = core::GenerationMode::free;
 
         std::array<juce::Slider, core::kNumCharacteristics> characteristicKnobs;
         std::array<juce::Label, core::kNumCharacteristics> characteristicLabels;

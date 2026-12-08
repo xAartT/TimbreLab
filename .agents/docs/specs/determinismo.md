@@ -41,6 +41,8 @@ mesma seed e as mesmas entradas produzam os mesmos dados gerados.
   `dna.harmonic`) só podem mudar junto com uma mudança deliberada do gerador,
   que deve incrementar a versão do gerador (`generatorVersion`, ver
   [`preset-e-estado.md`](./preset-e-estado.md)).
+- Subsistemas em uso: `dna.<dimensionId>`, um por dimensão do DNA (ver
+  [`geracao.md`](./geracao.md)).
 
 ## Referências
 

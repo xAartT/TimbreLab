@@ -19,8 +19,25 @@ do processor que ele usa para editar o instrumento.
   preto `#000000`, dourado `#D4AF37`, dourado discreto `#5C4C18`). A futura
   visualização espectral é a única exceção à paleta.
 - Janela inicial 900×600, redimensionável (700×450 a 1800×1200).
-- Layout: topo com título e `master`; fileira com as 8 características;
-  centro com o painel técnico (rolável); base com o teclado na tela.
+- Layout: topo com título, controles de geração e `master`; fileira com as
+  8 características; fileira com os 8 locks; centro com o painel técnico
+  (rolável); base com o teclado na tela.
+
+## Geração
+
+- Seletor de modo (`componentID` `mode`): Free ou Guided. Mudar o seletor não
+  gera; vale para a próxima geração.
+- Campo de seed (`seed`): mostra a seed do estado em 16 dígitos hexadecimais
+  maiúsculos, sem `0x`. Aceita de 1 a 16 dígitos hex, com ou sem `0x`. Enter ou
+  perda de foco com seed válida e diferente da atual gera com ela; entrada
+  inválida é ignorada e o campo volta à seed atual.
+- Botão **Gerar** (`generate`): gera com uma seed nova.
+- Locks: 8 botões liga/desliga (`lock.<dimensionId>`), na ordem das
+  dimensões (Harmonic, Evolution, Transient, Amplitude, Resonance, Noise,
+  Modulation, Ensemble). Ligado = travado, em dourado pleno.
+- Depois de gerar, o painel técnico mostra o grafo novo; os knobs das
+  características não mudam. Seletor, campo e locks acompanham o estado
+  (por exemplo, depois de restaurar um preset).
 
 ## Características
 
@@ -58,6 +75,7 @@ do processor que ele usa para editar o instrumento.
 | `keyboardState()` | Estado do teclado na tela |
 | `parameterState()` | Parâmetros do host (APVTS), usados pelos knobs `master` e das características |
 | `applyMacroChanges()` | Aplica as características mudadas no host ao grafo e ao motor (ver [`architect.md`](./architect.md)) |
+| `generate(seed, modo)`, `generateWithNewSeed(modo)`, `setLock(dimensão, travada)` | Geração e locks (ver [`geracao.md`](./geracao.md)) |
 
 O valor do override não é limitado no estado; o motor limita à faixa.
 

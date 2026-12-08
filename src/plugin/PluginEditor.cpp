@@ -4,7 +4,10 @@
 #include "timbrelab/core/Macros.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
+#include <optional>
 
 namespace timbrelab
 {
@@ -32,6 +35,21 @@ namespace timbrelab
         setColour (juce::TextEditor::highlightColourId, goldDim);
         setColour (juce::CaretComponent::caretColourId, gold);
         setColour (juce::ScrollBar::thumbColourId, goldDim);
+        setColour (juce::TextEditor::outlineColourId, goldDim);
+        setColour (juce::TextEditor::focusedOutlineColourId, gold);
+        setColour (juce::ComboBox::backgroundColourId, black);
+        setColour (juce::ComboBox::textColourId, gold);
+        setColour (juce::ComboBox::outlineColourId, goldDim);
+        setColour (juce::ComboBox::arrowColourId, gold);
+        setColour (juce::PopupMenu::backgroundColourId, black);
+        setColour (juce::PopupMenu::textColourId, gold);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, goldDim);
+        setColour (juce::PopupMenu::highlightedTextColourId, gold);
+        setColour (juce::TextButton::buttonColourId, black);
+        setColour (juce::TextButton::buttonOnColourId, gold);
+        setColour (juce::TextButton::textColourOffId, gold);
+        setColour (juce::TextButton::textColourOnId, black);
+        setColour (juce::ComboBox::focusedOutlineColourId, gold);
 
         setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xff141414));
         setColour (juce::MidiKeyboardComponent::blackNoteColourId, black);
@@ -83,6 +101,30 @@ namespace timbrelab
 
     namespace
     {
+        /** Seed em 16 dígitos hexadecimais maiúsculos, sem prefixo. */
+        juce::String seedToText (std::uint64_t seed)
+        {
+            return juce::String::toHexString (static_cast<juce::int64> (seed)).toUpperCase().paddedLeft ('0', 16);
+        }
+
+        /** 1 a 16 dígitos hexadecimais, com ou sem "0x"; vazio se inválido. */
+        std::optional<std::uint64_t> seedFromText (juce::String text)
+        {
+            text = text.trim();
+            if (text.startsWithIgnoreCase ("0x"))
+                text = text.substring (2);
+            if (text.isEmpty() || text.length() > 16 || ! text.containsOnly ("0123456789abcdefABCDEF"))
+                return std::nullopt;
+            std::uint64_t value = 0;
+            for (const auto c : text)
+                value = (value << 4) | static_cast<std::uint64_t> (juce::CharacterFunctions::getHexDigitValue (c));
+            return value;
+        }
+
+        constexpr std::array<const char*, core::kNumDimensions> kLockNames {
+            "Harmonic", "Evolution", "Transient", "Amplitude", "Resonance", "Noise", "Modulation", "Ensemble"
+        };
+
         juce::String valueText (const std::string& type, const std::string& param, double value)
         {
             const int index = static_cast<int> (std::lround (value));
@@ -332,6 +374,39 @@ namespace timbrelab
             addAndMakeVisible (label);
         }
 
+        modeSelector.setComponentID ("mode");
+        modeSelector.addItem ("Free", 1);
+        modeSelector.addItem ("Guided", 2);
+        addAndMakeVisible (modeSelector);
+
+        seedField.setComponentID ("seed");
+        seedField.setJustification (juce::Justification::centred);
+        seedField.setInputRestrictions (18);
+        seedField.onReturnKey = [this] { commitSeedField(); };
+        seedField.onFocusLost = [this] { commitSeedField(); };
+        addAndMakeVisible (seedField);
+
+        generateButton.setComponentID ("generate");
+        generateButton.setButtonText ("Gerar");
+        generateButton.onClick = [this] {
+            processor.generateWithNewSeed (selectedMode());
+            afterGeneration();
+        };
+        addAndMakeVisible (generateButton);
+
+        for (std::size_t d = 0; d < core::kNumDimensions; ++d)
+        {
+            const auto dimension = static_cast<core::Dimension> (d);
+            auto& button = lockButtons[d];
+            const auto id = core::dimensionId (dimension);
+            button.setComponentID ("lock." + juce::String::fromUTF8 (id.data(), static_cast<int> (id.size())));
+            button.setButtonText (kLockNames[d]);
+            button.setClickingTogglesState (true);
+            button.onClick = [this, dimension, &button] { processor.setLock (dimension, button.getToggleState()); };
+            addAndMakeVisible (button);
+        }
+        syncGeneration();
+
         panel = std::make_unique<TechnicalPanel> (p);
         viewport.setViewedComponent (panel.get(), false);
         viewport.setScrollBarsShown (true, false);
@@ -370,6 +445,46 @@ namespace timbrelab
     void TimbreLabEditor::syncWithProcessor()
     {
         panel->syncValues();
+        syncGeneration();
+    }
+
+    core::GenerationMode TimbreLabEditor::selectedMode() const
+    {
+        return modeSelector.getSelectedId() == 2 ? core::GenerationMode::guided : core::GenerationMode::free;
+    }
+
+    void TimbreLabEditor::syncGeneration()
+    {
+        const auto& state = processor.currentState();
+        if (! seedField.hasKeyboardFocus (true))
+            seedField.setText (seedToText (state.seed), juce::dontSendNotification);
+        if (shownSeed != state.seed || shownMode != state.mode)
+        {
+            modeSelector.setSelectedId (state.mode == core::GenerationMode::guided ? 2 : 1, juce::dontSendNotification);
+            shownSeed = state.seed;
+            shownMode = state.mode;
+        }
+        for (std::size_t d = 0; d < core::kNumDimensions; ++d)
+            lockButtons[d].setToggleState (state.locks.contains (static_cast<core::Dimension> (d)), juce::dontSendNotification);
+    }
+
+    void TimbreLabEditor::commitSeedField()
+    {
+        const auto seed = seedFromText (seedField.getText());
+        if (seed.has_value() && *seed != processor.currentState().seed)
+        {
+            processor.generate (*seed, selectedMode());
+            afterGeneration();
+        }
+        seedField.setText (seedToText (processor.currentState().seed), juce::dontSendNotification);
+    }
+
+    void TimbreLabEditor::afterGeneration()
+    {
+        panel->syncValues();
+        seedField.setText (seedToText (processor.currentState().seed), juce::dontSendNotification);
+        shownSeed = processor.currentState().seed;
+        shownMode = processor.currentState().mode;
     }
 
     void TimbreLabEditor::timerCallback()
@@ -382,7 +497,7 @@ namespace timbrelab
         g.fillAll (TimbreLabLookAndFeel::black);
         g.setColour (TimbreLabLookAndFeel::goldDim);
         g.drawHorizontalLine (48, 0.0f, static_cast<float> (getWidth()));
-        g.drawHorizontalLine (48 + 96, 0.0f, static_cast<float> (getWidth()));
+        g.drawHorizontalLine (48 + 96 + 32, 0.0f, static_cast<float> (getWidth()));
     }
 
     void TimbreLabEditor::resized()
@@ -390,9 +505,15 @@ namespace timbrelab
         auto area = getLocalBounds();
 
         auto top = area.removeFromTop (48).reduced (16, 10);
-        title.setBounds (top.removeFromLeft (200));
-        master.setBounds (top.removeFromRight (240));
-        masterLabel.setBounds (top.removeFromRight (70));
+        title.setBounds (top.removeFromLeft (110));
+        modeSelector.setBounds (top.removeFromLeft (92));
+        top.removeFromLeft (8);
+        seedField.setBounds (top.removeFromLeft (150));
+        top.removeFromLeft (8);
+        generateButton.setBounds (top.removeFromLeft (70));
+        top.removeFromLeft (8);
+        master.setBounds (top.removeFromRight (std::min (240, std::max (120, top.getWidth() - 56))));
+        masterLabel.setBounds (top.removeFromRight (56));
 
         keyboardComponent.setBounds (area.removeFromBottom (96).reduced (12, 8));
 
@@ -404,6 +525,11 @@ namespace timbrelab
             characteristicLabels[i].setBounds (slot.removeFromBottom (18));
             characteristicKnobs[i].setBounds (slot.withSizeKeepingCentre (std::min (slot.getWidth(), slot.getHeight()), slot.getHeight()));
         }
+
+        auto locks = area.removeFromTop (32).reduced (12, 4);
+        const int lockWidth = locks.getWidth() / static_cast<int> (core::kNumDimensions);
+        for (auto& button : lockButtons)
+            button.setBounds (locks.removeFromLeft (lockWidth).reduced (3, 0));
 
         viewport.setBounds (area);
         const int width = viewport.getWidth() - viewport.getScrollBarThickness();

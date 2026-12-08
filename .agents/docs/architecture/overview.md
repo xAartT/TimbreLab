@@ -61,12 +61,13 @@ host MIDI ─┐
 teclado ───┘        ▲
                     └─ master (APVTS) ─► setMasterDb
 
-mensagens: características ─► applyMacroChanges ─► Architect ─► estado
+mensagens: gerar ─► applyGeneration ─► estado ─► loadInstrument
+           características ─► applyMacroChanges ─► Architect ─► estado
            estado/overrides ─► playedGraph() ─► loadInstrument / updateParameters
 ```
 
 - **Grafo tocado** = `applyOverrides(state.graph, state.overrides)`
-  (`playedGraph()`). O construtor e `setStateInformation` chamam
+  (`playedGraph()`). O construtor, `setStateInformation` e `generate` chamam
   `loadInstrument`; editar ou remover override chama `updateParameters`.
 - Os valores das macros vivem nos parâmetros do host (APVTS). As
   características são copiadas para o estado e aplicadas ao grafo por

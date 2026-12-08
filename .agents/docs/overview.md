@@ -28,8 +28,10 @@ Influence Map, PRNG, grafo com validação, overrides, preset em JSON) e o
 tela, expõe as 9 macros ao host, salva/restaura o estado completo e tem um
 painel técnico para editar os parâmetros dos nodes. As 8 características
 mudam o som ao vivo: movem o DNA pelo Influence Map e o **Architect** traduz o
-DNA em parâmetros do template; edições manuais (overrides) prevalecem. Ainda
-não há Generator: o DNA base é fixo (0,5) e não há geração por seed.
+DNA em parâmetros do template; edições manuais (overrides) prevalecem. O
+**gerador** sorteia o DNA base a partir de uma seed, em modo Free ou Guided
+(pelas características), respeitando os locks por dimensão. Ainda não há
+famílias.
 
 ## Stack resumido
 
@@ -54,6 +56,7 @@ estado e interface. Ver [`architecture/overview.md`](./architecture/overview.md)
 | Parâmetros e DNA | Macros do host, Timbre DNA, Influence Map, overrides     | [`specs/parametros-e-dna.md`](./specs/parametros-e-dna.md) |
 | Determinismo     | PRNG e sequências por subsistema                         | [`specs/determinismo.md`](./specs/determinismo.md) |
 | Grafo            | Formato, catálogo de nodes, template do MVP, validação   | [`specs/grafo.md`](./specs/grafo.md) |
+| Geração          | Seed → DNA (Free/Guided), locks, estado gerado            | [`specs/geracao.md`](./specs/geracao.md) |
 | Architect        | DNA → parâmetros do template, características ao vivo     | [`specs/architect.md`](./specs/architect.md) |
 | Preset e estado  | JSON do preset, carga, erros, estado salvo pelo DAW      | [`specs/preset-e-estado.md`](./specs/preset-e-estado.md) |
 | Motor de áudio   | Vozes, nodes, modulação, troca de instrumento, tempo real | [`specs/motor-de-audio.md`](./specs/motor-de-audio.md) |
@@ -80,6 +83,7 @@ estado e interface. Ver [`architecture/overview.md`](./architecture/overview.md)
 | `macrosAtGeneration` (c0) | Valores das macros no momento da geração; referência das influências |
 | Influence Map | Lista (característica, campo do DNA, peso) |
 | Lock | Dimensão do DNA preservada em regenerações |
+| Free / Guided | Modos de geração: DNA sorteado livre, ou em torno do alvo das características |
 | Architect | Função que traduz o DNA efetivo em valores de parâmetro do template |
 | Override | Valor de parâmetro de node definido manualmente; prevalece sobre as macros |
 | Template do MVP | Grafo de topologia fixa (subtrativa + FM simples) |

@@ -26,6 +26,8 @@ pasta.
     subsistema;
   - [grafo](./specs/grafo.md) — formato, catálogo de nodes, template do MVP,
     validação;
+  - [geração](./specs/geracao.md) — seed → DNA (Free/Guided), locks e
+    estado gerado;
   - [architect](./specs/architect.md) — DNA → parâmetros do template e
     características ao vivo;
   - [preset e estado](./specs/preset-e-estado.md) — formato JSON, carga,
