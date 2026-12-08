@@ -1,6 +1,6 @@
 # Spec — Geração por seed (Free, Guided e Locks)
 
-**Status:** Fase 2 — testes (spec aprovada pelo dev).
+**Status:** Fase 3 — implementação verde, aguardando verificação manual.
 
 ## Objetivo
 

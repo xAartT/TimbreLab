@@ -2,9 +2,9 @@
 #include "PluginEditor.h"
 
 #include <algorithm>
-#include <stdexcept>
 
 #include "timbrelab/core/Architect.h"
+#include "timbrelab/core/Generation.h"
 #include "timbrelab/core/Graph.h"
 #include "timbrelab/core/InfluenceMap.h"
 #include "timbrelab/core/Macros.h"
@@ -272,19 +272,27 @@ namespace timbrelab
         engine.updateParameters (playedGraph());
     }
 
-    void TimbreLabProcessor::generate (std::uint64_t, core::GenerationMode)
+    void TimbreLabProcessor::generate (std::uint64_t seed, core::GenerationMode mode)
     {
-        throw std::logic_error ("não implementado");
+        state.macros = hostCharacteristics();
+        state = core::applyGeneration (state, seed, mode);
+        appliedMacros = state.macros;
+        engine.loadInstrument (playedGraph(), state.polyphony);
     }
 
-    std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode)
+    std::uint64_t TimbreLabProcessor::generateWithNewSeed (core::GenerationMode mode)
     {
-        throw std::logic_error ("não implementado");
+        const auto seed = static_cast<std::uint64_t> (juce::Random::getSystemRandom().nextInt64());
+        generate (seed, mode);
+        return seed;
     }
 
-    void TimbreLabProcessor::setLock (core::Dimension, bool)
+    void TimbreLabProcessor::setLock (core::Dimension dimension, bool locked)
     {
-        throw std::logic_error ("não implementado");
+        if (locked)
+            state.locks.insert (dimension);
+        else
+            state.locks.erase (dimension);
     }
 
     void TimbreLabProcessor::timerCallback()
