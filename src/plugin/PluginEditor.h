@@ -80,6 +80,7 @@ namespace timbrelab
 
         void afterGeneration();
 
+        class SpectrumView;
         class ParamSlider;
         struct NodeCard;
         class TechnicalPanel;
@@ -87,8 +88,13 @@ namespace timbrelab
         TimbreLabProcessor& processor;
         TimbreLabLookAndFeel lookAndFeel;
 
+        dsp::SpectrumAnalyzer spectrumAnalyzer;
         dsp::SpectrumSmoother spectrumSmoother;
         dsp::SpectrogramHistory spectrogramHistory;
+        std::vector<float> pulledSamples = std::vector<float> (32768);
+        std::unique_ptr<SpectrumView> spectrumView;
+        juce::TextButton technicalButton;
+        int timerTicks = 0;
 
         juce::Label title;
         juce::Slider master;

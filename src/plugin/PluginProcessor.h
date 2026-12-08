@@ -121,6 +121,7 @@ namespace timbrelab
         std::array<dsp::NoteEvent, 1024> events {};
         std::vector<float> scratch;
         dsp::SampleFifo analysisFifo { 32768 };
+        std::vector<float> analysisScratch = std::vector<float> (1024);
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimbreLabProcessor)
     };
