@@ -60,6 +60,7 @@ estado e interface. Ver [`architecture/overview.md`](./architecture/overview.md)
 | Architect        | DNA → parâmetros do template, características ao vivo     | [`specs/architect.md`](./specs/architect.md) |
 | Preset e estado  | JSON do preset, carga, erros, estado salvo pelo DAW      | [`specs/preset-e-estado.md`](./specs/preset-e-estado.md) |
 | Motor de áudio   | Vozes, nodes, modulação, troca de instrumento, tempo real | [`specs/motor-de-audio.md`](./specs/motor-de-audio.md) |
+| Espectro         | Análise FFT da saída, curva ao vivo, espectrograma, paleta | [`specs/espectro.md`](./specs/espectro.md) |
 | Interface        | Editor preto e dourado, painel técnico, teclado na tela  | [`specs/interface.md`](./specs/interface.md) |
 
 ## Restrições de produto que valem para código novo

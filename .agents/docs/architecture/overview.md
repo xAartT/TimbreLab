@@ -58,8 +58,9 @@ na tela.
 ```
 host MIDI ─┐
            ├─► processBlock ─► NoteEvent[] ─► dsp::Engine::process ─► buffer
-teclado ───┘        ▲
-                    └─ master (APVTS) ─► setMasterDb
+teclado ───┘        ▲                                                   │
+                    └─ master (APVTS) ─► setMasterDb                    ▼
+                                       (L+R)/2 ─► SampleFifo ─► editor (30 Hz): FFT ─► espectro
 
 mensagens: gerar ─► applyGeneration ─► estado ─► loadInstrument
            características ─► applyMacroChanges ─► Architect ─► estado

@@ -120,7 +120,18 @@ namespace timbrelab
 
         if (buffer.getNumChannels() > 1)
         {
+            const float* right = buffer.getWritePointer (1);
             engine.process (left, buffer.getWritePointer (1), numSamples, std::span (events.data(), count));
+
+            // Análise: meio (L + R)/2, em pedaços do buffer pré-alocado.
+            const int chunk = static_cast<int> (analysisScratch.size());
+            for (int start = 0; start < numSamples; start += chunk)
+            {
+                const int length = std::min (chunk, numSamples - start);
+                for (int i = 0; i < length; ++i)
+                    analysisScratch[static_cast<std::size_t> (i)] = 0.5f * (left[start + i] + right[start + i]);
+                analysisFifo.push (analysisScratch.data(), length);
+            }
             return;
         }
 
@@ -138,6 +149,7 @@ namespace timbrelab
             engine.process (left + start, scratch.data(), length, std::span (events.data() + first, last - first));
             first = last;
         }
+        analysisFifo.push (left, numSamples);
     }
 
     juce::AudioProcessorEditor* TimbreLabProcessor::createEditor()
@@ -295,6 +307,12 @@ namespace timbrelab
         const auto seed = static_cast<std::uint64_t> (juce::Random::getSystemRandom().nextInt64());
         generate (seed, mode, family);
         return seed;
+    }
+
+    double TimbreLabProcessor::analysisSampleRate() const
+    {
+        const double rate = getSampleRate();
+        return rate > 0.0 ? rate : 48000.0;
     }
 
     void TimbreLabProcessor::setLock (core::Dimension dimension, bool locked)

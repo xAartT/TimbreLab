@@ -86,6 +86,120 @@ namespace timbrelab
     }
 
     //==============================================================================
+    /** Espectro medido: curva ao vivo (55%) e espectrograma (45%), na paleta espectral. */
+    class TimbreLabEditor::SpectrumView final : public juce::Component
+    {
+    public:
+        SpectrumView (const dsp::SpectrumSmoother& s, const dsp::SpectrogramHistory& h) : smoother (s), history (h)
+        {
+            setComponentID ("spectrum");
+            setOpaque (true);
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            g.fillAll (TimbreLabLookAndFeel::black);
+            auto area = getLocalBounds().reduced (12, 6).toFloat();
+            if (area.isEmpty())
+                return;
+
+            const auto curveArea = area.removeFromTop (area.getHeight() * 0.55f);
+            area.removeFromTop (6.0f);
+            paintCurve (g, curveArea);
+            paintSpectrogram (g, area);
+        }
+
+    private:
+        static float xFor (double frequency, juce::Rectangle<float> r)
+        {
+            const double t = std::log (frequency / 20.0) / std::log (1000.0);
+            return r.getX() + static_cast<float> (t) * r.getWidth();
+        }
+
+        static float yFor (float db, juce::Rectangle<float> r)
+        {
+            const float t = juce::jlimit (0.0f, 1.0f, (db - dsp::kFloorDb) / (0.0f - dsp::kFloorDb));
+            return r.getBottom() - t * r.getHeight();
+        }
+
+        static juce::Colour colourFor (double frequency)
+        {
+            const auto c = dsp::spectralColour (frequency);
+            return juce::Colour (c.r, c.g, c.b);
+        }
+
+        void paintCurve (juce::Graphics& g, juce::Rectangle<float> r)
+        {
+            // Grade e rótulos.
+            g.setColour (TimbreLabLookAndFeel::goldDim);
+            g.setFont (juce::FontOptions (10.0f));
+            for (const auto& [hz, text] : { std::pair { 100.0, "100" }, std::pair { 1000.0, "1k" }, std::pair { 10000.0, "10k" } })
+            {
+                const float x = xFor (hz, r);
+                g.drawVerticalLine (static_cast<int> (x), r.getY(), r.getBottom());
+                g.drawText (text, juce::Rectangle<float> (x + 3.0f, r.getBottom() - 14.0f, 40.0f, 12.0f), juce::Justification::left);
+            }
+            for (const float db : { -30.0f, -60.0f })
+            {
+                const float y = yFor (db, r);
+                g.drawHorizontalLine (static_cast<int> (y), r.getX(), r.getRight());
+                g.drawText (juce::String (static_cast<int> (db)) + " dB", juce::Rectangle<float> (r.getX() + 3.0f, y - 13.0f, 60.0f, 12.0f),
+                            juce::Justification::left);
+            }
+
+            const auto& levels = smoother.values();
+            const auto f = dsp::displayFrequencies();
+
+            // Preenchimento sob a curva, na cor de cada frequência.
+            for (std::size_t i = 0; i + 1 < f.size(); ++i)
+            {
+                const float x0 = xFor (f[i], r), x1 = xFor (f[i + 1], r);
+                const float y = yFor (std::max (levels[i], levels[i + 1]), r);
+                g.setColour (colourFor (f[i]).withAlpha (0.35f));
+                g.fillRect (juce::Rectangle<float> (x0, y, x1 - x0 + 0.5f, r.getBottom() - y));
+            }
+            // Curva.
+            for (std::size_t i = 0; i + 1 < f.size(); ++i)
+            {
+                g.setColour (colourFor (f[i]));
+                g.drawLine (xFor (f[i], r), yFor (levels[i], r), xFor (f[i + 1], r), yFor (levels[i + 1], r), 1.6f);
+            }
+        }
+
+        void paintSpectrogram (juce::Graphics& g, juce::Rectangle<float> r)
+        {
+            constexpr int rows = dsp::kDisplayBins;
+            constexpr int columns = dsp::SpectrogramHistory::kColumns;
+            if (image.getWidth() != columns)
+                image = juce::Image (juce::Image::RGB, columns, rows, true);
+
+            const auto f = dsp::displayFrequencies();
+            const int count = history.size();
+            juce::Image::BitmapData pixels (image, juce::Image::BitmapData::writeOnly);
+            for (int c = 0; c < columns; ++c)
+            {
+                // Coluna mais nova à direita.
+                const int index = count - columns + c;
+                for (int b = 0; b < rows; ++b)
+                {
+                    float level = 0.0f;
+                    if (index >= 0)
+                        level = juce::jlimit (0.0f, 1.0f, (history.column (index)[static_cast<std::size_t> (b)] - dsp::kFloorDb) / (0.0f - dsp::kFloorDb));
+                    const auto colour = colourFor (f[static_cast<std::size_t> (b)]);
+                    pixels.setPixelColour (c, rows - 1 - b, colour.withMultipliedBrightness (level));
+                }
+            }
+            g.drawImage (image, r, juce::RectanglePlacement::stretchToFit);
+            g.setColour (TimbreLabLookAndFeel::goldDim);
+            g.drawRect (r, 1.0f);
+        }
+
+        const dsp::SpectrumSmoother& smoother;
+        const dsp::SpectrogramHistory& history;
+        juce::Image image;
+    };
+
+    //==============================================================================
     /** Knob de parâmetro: duplo clique remove o override. */
     class TimbreLabEditor::ParamSlider final : public juce::Slider
     {
@@ -423,10 +537,23 @@ namespace timbrelab
         }
         syncGeneration();
 
+        technicalButton.setComponentID ("technical");
+        technicalButton.setButtonText (juce::String::fromUTF8 ("Técnico"));
+        technicalButton.setClickingTogglesState (true);
+        technicalButton.onClick = [this] {
+            const bool technical = technicalButton.getToggleState();
+            viewport.setVisible (technical);
+            spectrumView->setVisible (! technical);
+        };
+        addAndMakeVisible (technicalButton);
+
+        spectrumView = std::make_unique<SpectrumView> (spectrumSmoother, spectrogramHistory);
+        addAndMakeVisible (*spectrumView);
+
         panel = std::make_unique<TechnicalPanel> (p);
         viewport.setViewedComponent (panel.get(), false);
         viewport.setScrollBarsShown (true, false);
-        addAndMakeVisible (viewport);
+        addChildComponent (viewport);
 
         keyboardComponent.setVelocity (100.0f / 127.0f, true);
         keyboardComponent.setKeyPressBaseOctave (keyboardOctave);
@@ -436,7 +563,7 @@ namespace timbrelab
         setResizable (true, true);
         setResizeLimits (700, 450, 1800, 1200);
         setSize (900, 600);
-        startTimerHz (15);
+        startTimerHz (30);
     }
 
     TimbreLabEditor::~TimbreLabEditor()
@@ -456,6 +583,39 @@ namespace timbrelab
     std::vector<TimbreLabEditor::ParameterControl> TimbreLabEditor::parameterControls()
     {
         return panel->controls();
+    }
+
+    void TimbreLabEditor::refreshSpectrum()
+    {
+        spectrumAnalyzer.setSampleRate (processor.analysisSampleRate());
+
+        int total = 0;
+        for (int n; (n = processor.analysisSamples().pop (pulledSamples.data(), static_cast<int> (pulledSamples.size()))) > 0;)
+        {
+            spectrumAnalyzer.pushSamples (pulledSamples.data(), n);
+            total += n;
+        }
+
+        dsp::SpectrumLevels levels;
+        if (total > 0)
+            levels = spectrumAnalyzer.analyze();
+        else
+            levels.fill (dsp::kFloorDb); // áudio parado: a curva cai pela suavização
+
+        spectrumSmoother.update (levels, 1.0 / 30.0);
+        spectrogramHistory.push (spectrumSmoother.values());
+        if (spectrumView != nullptr)
+            spectrumView->repaint();
+    }
+
+    const dsp::SpectrumLevels& TimbreLabEditor::spectrumLevels() const
+    {
+        return spectrumSmoother.values();
+    }
+
+    const dsp::SpectrogramHistory& TimbreLabEditor::spectrogram() const
+    {
+        return spectrogramHistory;
     }
 
     void TimbreLabEditor::syncWithProcessor()
@@ -516,7 +676,9 @@ namespace timbrelab
 
     void TimbreLabEditor::timerCallback()
     {
-        syncWithProcessor();
+        refreshSpectrum();
+        if (++timerTicks % 2 == 0) // painel e geração a 15 Hz
+            syncWithProcessor();
     }
 
     void TimbreLabEditor::paint (juce::Graphics& g)
@@ -556,11 +718,14 @@ namespace timbrelab
         }
 
         auto locks = area.removeFromTop (32).reduced (12, 4);
+        technicalButton.setBounds (locks.removeFromRight (90).reduced (3, 0));
+        locks.removeFromRight (8);
         const int lockWidth = locks.getWidth() / static_cast<int> (core::kNumDimensions);
         for (auto& button : lockButtons)
             button.setBounds (locks.removeFromLeft (lockWidth).reduced (3, 0));
 
         viewport.setBounds (area);
+        spectrumView->setBounds (area);
         const int width = viewport.getWidth() - viewport.getScrollBarThickness();
         panel->setSize (width, panel->layout (width));
     }
