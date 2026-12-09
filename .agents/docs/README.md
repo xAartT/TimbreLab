@@ -34,6 +34,8 @@ pasta.
     erros e estado salvo pelo DAW;
   - [motor de áudio](./specs/motor-de-audio.md) — vozes, nodes, modulação,
     troca de instrumento e tempo real;
+  - [espectro](./specs/espectro.md) — FIFO de análise, FFT, suavização,
+    espectrograma e paleta espectral.
   - [interface](./specs/interface.md) — editor, painel técnico, teclado na
     tela e overrides pelo processor.
 

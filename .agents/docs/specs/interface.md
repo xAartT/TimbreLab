@@ -21,8 +21,10 @@ do processor que ele usa para editar o instrumento.
 - Janela inicial 900×600, redimensionável (700×450 a 1800×1200).
 - Layout: topo com título, controles de geração (modo, família, seed, Gerar)
   e `master`; fileira com as
-  8 características; fileira com os 8 locks; centro com o painel técnico
-  (rolável); base com o teclado na tela.
+  8 características; fileira com os 8 locks e o botão **Técnico**; centro com
+  o espectro medido (ver [espectro](./espectro.md)) ou, com o botão Técnico
+  ligado (`componentID` `technical`, começa desligado), o painel técnico
+  rolável; base com o teclado na tela.
 
 ## Geração
 
@@ -56,7 +58,9 @@ do processor que ele usa para editar o instrumento.
 - Mover um knob grava um **override** (`setParameterOverride`); **duplo
   clique** remove o override e o knob volta ao valor do grafo.
 - Parâmetro com override: rótulo com "•" e arco em dourado pleno.
-- Os knobs acompanham o grafo tocado: `syncWithProcessor()` (timer de 15 Hz)
+- O timer do editor roda a 30 Hz: `refreshSpectrum()` a cada passo e
+  `syncWithProcessor()` a cada dois (15 Hz).
+- Os knobs acompanham o grafo tocado: `syncWithProcessor()`
   mostra o valor do grafo do estado ou, com override, o do override.
 - `wave`, `octave`, `mode` e `shape` andam em passos inteiros e mostram nomes
   (Saw/Square/Tri/Sine, LP/BP/HP); `cutoff` e `rate` usam escala não linear.
